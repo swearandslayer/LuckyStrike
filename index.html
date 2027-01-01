@@ -1,0 +1,4200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>STRIKE · 引火 · 炽烧 · 余烬</title>
+<style>
+  :root{
+    --bg:#0a0a0c; --ink:#e8e4db; --ink-bright:#f5f1e8; --accent:#e6c873;
+    --serif:"Songti SC","STSong","SimSun","Noto Serif CJK SC","Noto Serif SC",serif;
+    --sans:"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--ink);font-family:var(--serif);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none}
+
+  #bg{position:fixed;inset:0;z-index:0;background:#0a0a0c}
+  #bg img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 3s ease}
+  #bg img.show{opacity:1}
+  #cgback{position:fixed;inset:0;z-index:1;pointer-events:none}
+  #cgback img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 3.5s ease}
+  #cgback img.show{opacity:1}
+
+  #fx{position:fixed;inset:0;z-index:2;pointer-events:none}
+  #burst{position:fixed;inset:0;z-index:16;pointer-events:none}
+  #tint{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 2.5s ease, background 2.5s ease}
+  #tint.on{opacity:1}
+  #tint.cold{background:linear-gradient(180deg, rgba(50,80,120,.18), rgba(6,14,28,.5))}
+  #tint.warm{background:linear-gradient(180deg, rgba(160,90,40,.26), rgba(26,12,4,.5))}
+  #tint.gold{background:linear-gradient(180deg, rgba(120,108,40,.22), rgba(16,20,8,.5))}
+  #tint.dark{background:rgba(0,0,0,.35)}
+  #grain{position:fixed;inset:-50%;z-index:4;pointer-events:none;opacity:.06;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+    animation:grain .6s steps(6) infinite}
+  @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-3%,-4%)}40%{transform:translate(2%,-6%)}60%{transform:translate(-4%,3%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+  #vignette{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity 2s ease;
+    background:radial-gradient(ellipse at center, transparent 42%, rgba(120,0,0,.5) 100%)}
+  #vignette.on{opacity:1;animation:breathe 3.4s ease-in-out infinite}
+  #vignette.dread{background:radial-gradient(ellipse at center, transparent 30%, rgba(160,0,0,.75) 100%);animation:breathe 1.4s ease-in-out infinite}
+  @keyframes breathe{0%,100%{opacity:.5}50%{opacity:1}}
+  #flash{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0}
+  #flash.go{animation:flash .7s ease-out}
+  @keyframes flash{0%{opacity:.9}100%{opacity:0}}
+
+  #scene-title{position:fixed;top:40%;left:0;right:0;z-index:9;text-align:center;pointer-events:none;
+    font-family:var(--sans);font-weight:200;letter-spacing:.5em;font-size:clamp(15px,2.8vw,24px);color:#e6e0d3;opacity:0;transition:opacity 1.6s ease;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+  #scene-title.show{opacity:1;animation:flicker 4s linear infinite}
+  @keyframes flicker{0%,100%{opacity:1}92%{opacity:1}93%{opacity:.5}94%{opacity:1}96%{opacity:.7}97%{opacity:1}}
+
+  #stage{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 7vw 7vh;cursor:pointer;
+    background:linear-gradient(to top, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 34%, rgba(0,0,0,0) 72%)}
+  #text{max-width:840px;font-size:clamp(17px,2.5vw,22px);line-height:1.95;letter-spacing:.05em;text-align:left;min-height:2.6em;text-shadow:0 1px 3px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.5)}
+  #text .speaker{font-family:var(--sans);font-weight:700;letter-spacing:.12em;font-size:.8em;margin-right:.15em}
+  #text .colon{color:#8a8a86;margin-right:.5em}
+  #text .dlg-text{color:var(--ink-bright)}
+  #text .em{color:var(--accent);font-style:normal}
+  #text.typing::after{content:'▍';margin-left:2px;color:#fff;animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  #text.glitch{animation:glitch .6s steps(2) 1}
+  #text.dread{animation:aberr 1.4s ease-in-out infinite}
+  @keyframes aberr{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:-2px 0 rgba(255,0,60,.55),2px 0 rgba(0,200,255,.45),0 1px 3px rgba(0,0,0,.9)}}
+  @keyframes glitch{0%{transform:translate(0);text-shadow:none}20%{transform:translate(-4px,2px);text-shadow:2px 0 #f44,-2px 0 #4ff}40%{transform:translate(4px,-2px);text-shadow:-2px 0 #f44,2px 0 #4ff}60%{transform:translate(-2px,1px);text-shadow:2px 0 #f44,-2px 0 #4ff}100%{transform:translate(0);text-shadow:none}}
+  #stage.shake{animation:shake .5s linear 1}
+  @keyframes shake{0%,100%{transform:translate(0)}10%{transform:translate(-7px,3px) rotate(-.3deg)}20%{transform:translate(6px,-4px)}30%{transform:translate(-5px,2px)}40%{transform:translate(5px,-3px)}50%{transform:translate(-4px,1px)}60%{transform:translate(4px,-2px)}70%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}90%{transform:translate(-1px,0)}}
+  #stage.punch{animation:punch .4s ease-out}
+  @keyframes punch{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+  #choices{display:flex;flex-direction:row;flex-wrap:wrap;gap:14px;margin-top:3.5vh;justify-content:center}
+  #choices button{font-family:var(--sans);font-size:15px;letter-spacing:.18em;color:#eee8da;background:rgba(0,0,0,.5);border:1px solid rgba(230,200,115,.5);padding:12px 30px;cursor:pointer;transition:all .25s ease;border-radius:2px;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+  #choices button:hover{background:rgba(230,200,115,.16);border-color:var(--accent);color:#fff}
+  #hint{position:fixed;bottom:3vh;right:3vw;z-index:11;pointer-events:none;font-family:var(--sans);font-size:12px;letter-spacing:.3em;color:#b8b2a6;opacity:0;transition:opacity .5s}
+  #hint.on{opacity:1;animation:hintpulse 2.4s ease-in-out infinite}
+  @keyframes hintpulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+  /* 双色抉择 */
+  #branch-intuitive,#branch-rational{position:fixed;z-index:15;pointer-events:none;opacity:0;transition:opacity .9s ease;display:flex;align-items:center;justify-content:center}
+  #branch-intuitive.on,#branch-rational.on{opacity:1;pointer-events:auto;cursor:pointer}
+  #branch-intuitive{top:0;right:0;width:min(50vw,480px);height:min(50vh,380px);background:radial-gradient(circle at 100% 0, rgba(70,210,110,.5) 0%, rgba(70,210,110,.16) 42%, transparent 72%)}
+  #branch-rational{bottom:0;left:0;width:min(50vw,480px);height:min(50vh,380px);background:radial-gradient(circle at 0 100%, rgba(150,90,240,.5) 0%, rgba(150,90,240,.16) 42%, transparent 72%)}
+  #branch-intuitive.on,#branch-rational.on{animation:breathe2 3.2s ease-in-out infinite}
+  @keyframes breathe2{0%,100%{opacity:.82}50%{opacity:1}}
+  #branch-intuitive:hover,#branch-rational:hover{filter:brightness(1.35)}
+
+  /* 终章关键抉择（冰蓝 / 橙红） */
+  #branch-ice,#branch-fire{position:fixed;z-index:15;pointer-events:none;opacity:0;transition:opacity .9s ease;display:flex;align-items:center;justify-content:center}
+  #branch-ice.on,#branch-fire.on{opacity:1;pointer-events:auto;cursor:pointer;animation:breathe2 3.2s ease-in-out infinite}
+  #branch-ice{top:0;left:0;width:min(50vw,480px);height:min(50vh,380px);background:radial-gradient(circle at 0 0, rgba(80,160,255,.5) 0%, rgba(80,160,255,.16) 42%, transparent 72%)}
+  #branch-fire{bottom:0;right:0;width:min(50vw,480px);height:min(50vh,380px);background:radial-gradient(circle at 100% 100%, rgba(255,110,40,.5) 0%, rgba(255,110,40,.16) 42%, transparent 72%)}
+  #branch-ice:hover,#branch-fire:hover{filter:brightness(1.35)}
+
+  /* 控制 */
+  #menu-btn,#mute,#voice,#restart{position:fixed;top:16px;z-index:20;width:38px;height:38px;line-height:38px;text-align:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);color:#ccc;cursor:pointer;font-size:16px;border-radius:2px;transition:all .2s}
+  #menu-btn{left:16px}#mute{right:112px}#voice{right:64px}#restart{right:16px}
+  #menu-btn:hover,#mute:hover,#voice:hover,#restart:hover{background:rgba(255,255,255,.12);color:#fff}
+  #back-btn{position:fixed;bottom:16px;left:16px;z-index:20;width:38px;height:38px;line-height:38px;text-align:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);color:#ccc;cursor:pointer;font-size:15px;border-radius:2px;transition:all .2s}
+  #rewind-btn{position:fixed;bottom:22px;left:66px;z-index:20;font-family:var(--sans);font-size:12px;letter-spacing:.3em;color:#b8b2a6;cursor:pointer;background:none;border:none;padding:6px;transition:color .2s}
+  #rewind-btn:hover{color:#e9e2d2}
+  #rewind-btn.hidden{display:none}
+  #back-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+  #back-btn.hidden{display:none}
+  #history-overlay{position:fixed;inset:0;z-index:40;background:rgba(5,5,8,.95);display:none;flex-direction:column;padding:46px 16px 30px}
+  #history-overlay.on{display:flex}
+  #history-list{flex:1;overflow-y:auto;max-width:760px;margin:0 auto;width:100%;padding:6px 12px;font-family:var(--sans);font-size:14px;line-height:1.95;color:#cfc9bc}
+  #history-list .h-line{margin:7px 0;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.06)}
+  #history-list .h-speaker{color:var(--gold);font-weight:600}
+  #history-close{position:fixed;top:14px;right:22px;z-index:41;cursor:pointer;color:#ccc;font-size:22px;font-family:var(--sans)}
+  #menu-btn.hidden,#mute.hidden,#voice.hidden,#restart.hidden{display:none}
+
+  /* 小游戏 */
+  #game{position:fixed;inset:0;z-index:22;background:rgba(5,5,8,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .5s ease}
+  #game.on{opacity:1;pointer-events:auto}
+  #game-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;width:100%;max-width:920px;padding:0 5vw}
+  .g-title{font-family:var(--sans);font-size:15px;letter-spacing:.28em;color:#d8d2c4;text-align:center}
+  .g-check{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .g-check-item{font-family:var(--sans);font-size:14px;color:#9a958b;letter-spacing:.08em;transition:all .3s}
+  .g-check-item.done{color:#7be39a;text-decoration:line-through}
+  .g-check-item img{width:22px;height:22px;object-fit:contain;vertical-align:middle;margin-right:6px}
+  .g-obj img{width:56px;height:56px;object-fit:contain;pointer-events:none;display:block}
+  .g-obj.big img{width:132px;height:132px}
+  .g-area{position:relative;width:min(92vw,820px);height:52vh;background:linear-gradient(180deg,#181410,#0e0b08);border:1px solid rgba(255,255,255,.08);border-radius:6px;overflow:hidden;box-shadow:inset 0 0 90px rgba(0,0,0,.6)}
+  .g-obj{position:absolute;font-size:30px;background:none;border:none;cursor:pointer;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));transition:transform .15s, opacity .3s}
+  .g-obj:hover{transform:scale(1.25)}
+  .g-obj.found{opacity:.15;pointer-events:none}
+  .g-obj.miss{animation:miss .35s}
+  @keyframes miss{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .g-match-stage{position:relative;width:min(92vw,760px);height:46vh;background:radial-gradient(ellipse at 50% 100%, #241a12 0%, #0c0906 70%);border:1px solid rgba(255,255,255,.08);border-radius:6px;overflow:hidden;touch-action:none}
+  .g-match{position:absolute;left:38%;top:30%;width:120px;height:16px;cursor:grab;touch-action:none}
+  .g-match::before{content:'';position:absolute;left:0;top:50%;width:94px;height:5px;transform:translateY(-50%);background:linear-gradient(180deg,#e8c98a,#b98a4a);border-radius:2px}
+  .g-match-head{position:absolute;right:0;top:50%;transform:translateY(-50%);width:24px;height:17px;background:radial-gradient(circle at 60% 40%, #ff8a6a, #b0352a 72%);border-radius:50% 50% 45% 45%}
+  .g-match.lit .g-match-head{box-shadow:0 0 20px 7px rgba(255,180,60,.8)}
+  .g-match.lit::after{content:'';position:absolute;right:9px;top:-30px;width:15px;height:32px;background:radial-gradient(ellipse at 50% 100%, #fff2b0, #ffb340 55%, #ff6a1a 80%, transparent);border-radius:50% 50% 40% 40%;animation:flame .18s ease-in-out infinite alternate}
+  @keyframes flame{from{transform:scaleY(1) rotate(-2deg)}to{transform:scaleY(1.15) rotate(2deg)}}
+  .g-strip{position:absolute;left:8%;right:8%;bottom:7%;height:28px;background:linear-gradient(180deg,#4a2e20,#2a1810);border-radius:4px;box-shadow:inset 0 2px 6px rgba(0,0,0,.7)}
+  .g-strip::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg, rgba(0,0,0,.4) 0 4px, transparent 4px 9px);border-radius:4px}
+
+  .bj{display:flex;flex-direction:column;align-items:center;gap:18px;width:100%}
+  .bj-table{display:flex;flex-direction:column;gap:28px;width:100%;max-width:640px}
+  .bj-hand{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .bj-label{font-family:var(--sans);font-size:12px;letter-spacing:.3em;color:#cfc9bd}
+  .bj-cards{display:flex;gap:8px;min-height:96px;justify-content:center;flex-wrap:wrap}
+  .bj-card{width:118px;height:168px;border-radius:8px;background:#f5f1e8;color:#1c1a14;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.7);font-family:var(--sans)}
+  .bj-card .rk{font-size:38px;font-weight:700;line-height:1}
+  .bj-card .rs{font-size:34px;line-height:1}
+  .bj-card.red{color:#b23a3a}
+  .bj-card.back{background:url(media/game-card-back.webp) center/cover no-repeat}
+  .bj-score{font-family:var(--sans);font-size:14px;color:#e8e2d6;letter-spacing:.2em}
+  .bj-actions{display:flex;gap:14px}
+  .bj-actions button,.bj-again{font-family:var(--sans);font-size:14px;letter-spacing:.2em;color:#eee8da;background:rgba(0,0,0,.5);border:1px solid rgba(230,200,115,.5);padding:10px 26px;cursor:pointer;border-radius:2px}
+  .bj-actions button:hover,.bj-again:hover{background:rgba(230,200,115,.16);color:#fff}
+  .bj-actions button:disabled{opacity:.4;cursor:default}
+  .bj-result{font-family:var(--serif);font-size:20px;color:#f0d98a;letter-spacing:.1em}
+
+  .g-skip{position:absolute;bottom:16px;right:16px;z-index:26;font-family:var(--sans);font-size:12px;letter-spacing:.2em;color:#b8b2a6;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.2);padding:8px 16px;cursor:pointer;border-radius:2px}
+  .g-skip:hover{background:rgba(255,255,255,.12);color:#fff}
+  .bj-rules{font-family:var(--sans);font-size:12px;letter-spacing:.12em;color:#c9c2b4;max-width:640px;text-align:center;line-height:1.7}
+  .g-match-img{position:absolute;left:38%;top:30%;width:180px;height:auto;cursor:grab;touch-action:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.7))}
+  .g-strip-img{position:absolute;left:8%;right:8%;bottom:7%;width:84%;height:34px;object-fit:fill;opacity:.95}
+  .g-flame{position:absolute;width:18px;height:34px;background:radial-gradient(ellipse at 50% 100%,#fff2b0,#ffb340 55%,#ff6a1a 80%,transparent);border-radius:50% 50% 40% 40%;animation:flame .18s ease-in-out infinite alternate;z-index:6;pointer-events:none}
+  #fade{position:fixed;inset:0;z-index:45;background:#000;opacity:0;pointer-events:none;transition:opacity .45s ease}
+
+  /* 主菜单 / 暂停 */
+  #home{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;background:url(media/bg-street.webp) center/cover no-repeat}
+  #home h1{font-family:var(--sans);font-weight:100;font-size:clamp(52px,12vw,120px);letter-spacing:.18em;color:#e8e2d6;text-shadow:0 0 24px rgba(230,120,40,.25)}
+  #home .sub{font-family:var(--serif);letter-spacing:.6em;color:#9a907c;margin-top:18px;font-size:15px}
+  #home-btns{display:flex;flex-direction:column;gap:14px;margin-top:54px;min-width:230px}
+  #home-btns button,.pause-box button,.p-btns button,.slot-load{font-family:var(--sans);font-size:15px;letter-spacing:.22em;color:#e8e2d6;background:rgba(0,0,0,.4);border:1px solid rgba(230,200,115,.4);padding:12px 30px;cursor:pointer;border-radius:2px;transition:all .25s}
+  #home-btns button:hover,.pause-box button:hover,.p-btns button:hover,.slot-load:hover{background:rgba(230,200,115,.14);border-color:var(--accent);color:#fff}
+  #home .note{font-family:var(--sans);letter-spacing:.1em;color:#6a645a;margin-top:26px;font-size:12px}
+  #panel{position:fixed;inset:0;z-index:31;background:rgba(5,5,8,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:0 6vw}
+  #panel.hidden{display:none}
+  .p-title{font-family:var(--sans);font-size:16px;letter-spacing:.4em;color:#d8d2c4;margin-bottom:8px}
+  .p-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .slot-list{display:flex;flex-direction:column;gap:12px;min-width:280px}
+  .slot{display:flex;justify-content:space-between;align-items:center;gap:18px;font-family:var(--sans);font-size:13px;color:#b8b2a6;letter-spacing:.06em}
+  .slot-info{display:flex;align-items:center;gap:12px;min-width:0}
+  .slot-thumb{width:72px;height:40px;object-fit:cover;border-radius:2px;border:1px solid rgba(255,255,255,.18);flex-shrink:0;background:#141210}
+  .slot-thumb-empty{background:linear-gradient(180deg,#1a1714,#0e0c0a)}
+  .gal-tabs{display:flex;gap:10px}
+  .gal-subtabs{display:flex;gap:8px}
+  .gal-subtabs .gal-tab{font-size:12px;padding:6px 16px;letter-spacing:.15em}
+  .gal-tab{font-family:var(--sans);font-size:14px;letter-spacing:.2em;color:#9a958b;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);padding:8px 22px;cursor:pointer;border-radius:2px;transition:all .2s}
+  .gal-tab.active{color:#e6c873;border-color:var(--accent);background:rgba(230,200,115,.12)}
+  .gal-content{width:100%;max-width:720px;max-height:60vh;overflow-y:auto;padding:2px}
+  .gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .gal-item{aspect-ratio:16/9;overflow:hidden;border-radius:3px;border:1px solid rgba(255,255,255,.12);cursor:pointer;background:#141210}
+  .gal-item img{width:100%;height:100%;object-fit:cover;transition:transform .2s}
+  .gal-item:hover img{transform:scale(1.06)}
+  .gal-item-locked{display:flex;align-items:center;justify-content:center;background:#141210;cursor:default}
+  .gal-lock{font-size:20px;opacity:.4}
+  .gal-text{font-family:var(--serif);font-size:14px;line-height:1.9;color:#cfc9bd;padding:14px 16px;margin-bottom:10px;background:rgba(0,0,0,.35);border-left:2px solid rgba(230,200,115,.4);border-radius:2px}
+  .gal-ost{display:flex;flex-direction:column;gap:8px}
+  .gal-ost-item{display:flex;justify-content:space-between;align-items:center;padding:12px 18px;background:rgba(0,0,0,.4);border:1px solid rgba(230,200,115,.22);border-radius:2px;cursor:pointer;font-family:var(--sans);font-size:14px;letter-spacing:.12em;color:#e8e2d6;transition:all .2s}
+  .gal-ost-item:hover{background:rgba(230,200,115,.12);border-color:var(--accent)}
+  .gal-ost-state{color:#e6c873;font-size:12px}
+  .gal-empty{font-family:var(--sans);font-size:13px;letter-spacing:.1em;color:#8a857b;text-align:center;padding:40px 0}
+  .gal-viewer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;cursor:zoom-out}
+  .gal-viewer img{max-width:92vw;max-height:92vh;object-fit:contain;border:1px solid rgba(255,255,255,.15)}
+  .slot-load{font-size:12px;padding:7px 16px}
+  #pause{position:fixed;inset:0;z-index:24;background:rgba(5,5,8,.9);display:flex;align-items:center;justify-content:center}
+  #pause.hidden{display:none}
+  .pause-box{display:flex;flex-direction:column;gap:12px;min-width:230px;align-items:stretch}
+  .pause-box button{padding:11px 20px;font-size:14px}
+  #ost{position:fixed;inset:0;z-index:32;background:rgba(5,5,8,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:4vh 6vw}
+  #ost.hidden{display:none}
+  .ost-note{font-family:var(--sans);font-size:11px;letter-spacing:.1em;color:#8a857b;text-align:center}
+  .ost-list{display:flex;flex-direction:column;gap:8px;width:100%;max-width:600px;max-height:62vh;overflow-y:auto;padding:2px}
+  .ost-item{display:flex;justify-content:space-between;align-items:center;gap:16px;font-family:var(--sans);padding:12px 18px;background:rgba(0,0,0,.4);border:1px solid rgba(230,200,115,.22);border-radius:2px;cursor:pointer;transition:all .2s;text-align:left}
+  .ost-item:hover{background:rgba(230,200,115,.12);border-color:var(--accent)}
+  .ost-item.playing{background:rgba(230,200,115,.18);border-color:var(--accent)}
+  .ost-item .ot-title{font-size:14px;letter-spacing:.12em;color:#e8e2d6}
+  .ost-item .ot-desc{font-size:11px;letter-spacing:.06em;color:#9a958b;margin-top:4px}
+  .ost-item .ot-state{font-size:12px;color:#e6c873;letter-spacing:.1em;white-space:nowrap;flex-shrink:0}
+</style>
+</head>
+<body>
+  <div id="bg"><img id="bg-img" alt=""></div>
+  <div id="cgback"><img id="cgback-img" alt=""></div>
+  <canvas id="fx"></canvas>
+  <canvas id="burst"></canvas>
+  <div id="tint"></div>
+  <div id="grain"></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="fade"></div>
+
+  <div id="scene-title"></div>
+  <div id="stage"><div id="text"></div><div id="choices"></div></div>
+  <div id="branch-intuitive"></div>
+  <div id="branch-rational"></div>
+  <div id="branch-ice"></div>
+  <div id="branch-fire"></div>
+  <div id="game"><div id="game-inner"></div></div>
+
+  <div id="hint">▸ 点击继续</div>
+  <div id="menu-btn" class="hidden" title="菜单">☰</div>
+  <div id="mute" class="hidden" title="音效/音乐">🔊</div>
+  <div id="voice" class="hidden" title="角色语音（英语）">🗣</div>
+  <div id="restart" class="hidden" title="重新开始">↻</div>
+  <div id="back-btn" class="hidden" title="查看全部对话">◀</div>
+  <div id="rewind-btn" class="hidden" title="返回上一句">上一句</div>
+  <div id="history-overlay"><div id="history-list"></div><div id="history-close">✕</div></div>
+
+  <div id="pause" class="hidden">
+    <div class="pause-box">
+      <div class="p-title">菜单</div>
+      <button id="pause-resume">继续游戏</button>
+      <button id="pause-s1">存档到槽位 1</button>
+      <button id="pause-s2">存档到槽位 2</button>
+      <button id="pause-s3">存档到槽位 3</button>
+      <button id="pause-home">回主菜单</button>
+    </div>
+  </div>
+
+  <div id="home">
+    <h1>STRIKE</h1>
+    <div class="sub">引火 · 炽烧 · 余烬</div>
+    <div id="home-btns">
+      <button id="btn-continue">继续游戏</button>
+      <button id="btn-new">新的开始</button>
+      <button id="btn-chapters">章节</button>
+      <button id="btn-load">读档</button>
+      <button id="btn-gallery">画廊</button>
+      <button id="btn-settings">设置</button>
+    </div>
+    <div class="note">建议开启声音 · 含音效 / 音乐 / 英语语音</div>
+  </div>
+  <div id="panel" class="hidden"></div>
+
+  <div id="ost" class="hidden">
+    <div class="p-title">OST · 原声集</div>
+    <div class="ost-note">点击曲目播放 / 再点停止 · 有 mp3 时播文件，否则程序化占位</div>
+    <div class="ost-list" id="ost-list"></div>
+    <div class="p-btns"><button id="ost-back">返回</button></div>
+  </div>
+
+  <!-- ============================================================
+       剧本区说明：
+       # 场景名 / @bg:xxx / @rain @cold @tone:tense 等氛围
+       @!shake @!pour 等一次性特效  @cg:file:xxx.webp 全屏CG
+       @branch 直觉:x|目标 理性:y|目标  双色抉择
+       @game:cleanup / @game:match  小游戏
+       @bgm-noir / @bgm-tense / @bgm-sorrow  音乐
+       @tone:neutral/calm/tense/sad/angry/soft  语气
+       ============================================================ -->
+
+  <script type="text/x-story" id="story"># 引火
+
+@bg:street @cold @grain @bgm-noir
+
+媒体将这一年称为“预兆之年”。一股不祥的风在街头巷尾盘旋，万物渐冷直到天黑，像是太阳一去不回。
+
+1992年春，洛杉矶陷入骚乱，火焰在电视屏幕的边缘蔓延
+
+曼联在足总杯中输给诺丁汉森林，球迷在酒吧里摔碎了酒瓶
+
+查尔斯王子宣布与戴安娜分居，精心美化的皇室童话正式宣告破产
+
+苏联的尸体还没凉透，东欧间谍网络却已经在布拉格重组
+
+三月的一天，葡萄牙外交部一位年轻官员的尸体出现在泰晤士河畔
+
+他的死讯被简短掩埋在《卫报》第13版，头版还在讨论克林顿的性丑闻和东区新开的唐顿百货。
+
+伦敦没什么不同，天总是湿的，报纸也总是湿的，整座城市潮湿得发霉
+
+苏活区的霓虹灯下，夜晚越来越短，醉汉、妓女与神职人员共用一条街道，落魄歌手在深夜电台中哼着不知所谓的歌。
+
+于是，人们开始期待一场爆炸，或至少一件能让他们记住当下的事情
+
+不是因为愤怒，也不仅仅出于欲望。或许在走投无路之时，这是把世界从梦游中唤醒的唯一方式。
+
+# 弗朗西斯
+
+@!pov-francis
+@bg:hotel @cold @grain @bgm-noir
+
+你是弗朗西斯.波诺弗瓦，来自于巴黎最显赫的黑手党家族。
+
+你出生的那一年，家族宣布“金盆洗手”，这意味着他们将主要的业务转向合法的方向，当然，那些肮脏、不堪的工作还是要有人来做。
+
+你享受着家族带来的财富和庇护，进入大学学习建筑学，以期毕业后为家族的建筑公司效力。
+
+而当你展示出更多的才能时，家族也慷慨地给予更多的生意
+
+如今你拥有着家族赌场百分之五十一的股份，价值至少五亿美元
+
+尽管更加富有、更加有权势意味着会遇到更大的危险，但对于你而言，这些已经不足为惧。
+
+傍晚七点，苏活区洲际酒店的行政套房内，你靠在床头柔软的靠枕中。觉得疲惫、不安，担心遗漏了什么但一时又不想再去思考，因为这并不是什么美好的回忆。
+
+电话响起。
+
+N.波诺弗瓦：其他家族也盯上了我们在荷兰的影子基金，家族的持股比例，已经被压到 47% 了。
+
+@cg:file:cg-phone.webp
+
+弗朗西斯：我正在推进收购，家族大可放心。
+
+N.波诺弗瓦：你做得太顺了，弗朗西斯。家族不是怀疑你，我们只是提醒你...
+
+弗朗西斯：我当然记得，我母亲还好吗？
+
+玛丽安娜.波诺弗瓦是波诺弗瓦教父的掌上明珠，但自从你出生以来，她的精神就不太正常。
+
+@cg:file:cg-child-choir.webp
+
+你还记得自己小时候在圣母升天节戴着金色纸冠，站在祭坛右边。台下座无虚席，玛丽安娜坐在第一排，神情哀恸——就像被训练过的。
+
+你不理解她为什么哭，因为整场演出她没有看你一眼。
+
+演出结束后，外公拍了拍你的头，递来一块糖。
+
+L.波诺弗瓦：你长得活像你父亲的翻版。
+
+@cg:file:cg-child-candy.webp
+
+你吞下那块糖，甜得发腻。那时你心怀期待，以为这意味着你也是家族的一份子。
+
+那时候你太过得意，以至于没有察觉那只手的温度像是坟墓里伸出来的。
+
+那是你人生中犯的第二个错误。
+
+@cg:file:cg-phone.webp
+
+N.波诺弗瓦：还好。大多数时候都一言不发，我们请了最好的人照顾她，但听到你的消息时，她心情还不错。
+
+弗朗西斯：我从来不会让她失望。
+
+N.波诺弗瓦：你首先该做的是不让我们失望。
+
+弗朗西斯：那就是我一生的追求，我对家族始终心怀感恩嘛。
+
+电话被挂断了。
+
+@bg:hotel
+
+室内忽然安静得有些突兀。
+
+你起身，走过客厅，脚步声在地毯上毫无声响，接下来拐过玄关角落，拉开浴室门，空气中突然弥漫起一种血液的金属气息。
+
+@bg:bathroom
+
+尽管消毒水和酒店高级香薰的味道已经尽力地掩盖住了这一切。
+
+浴缸里什么都没有了，只剩一些细小溅落的痕迹还没来得及擦净。
+
+地板上，一只断裂的袖扣滚落在排水口边缘，另一只或许还插在那件被扯破的西装上。
+
+@cg:file:cg-pedro.webp
+@bgm-file:Never Forget.m4a
+
+佩德罗·费尔南德斯·卡里埃多，29岁，葡萄牙外交官。
+
+他有一张被阳光吻过的脸
+
+深棕色的头发，杏核状、小鹿般的眼眸，眼角下方缀着一颗泪痣。
+
+他厨艺很好，甜品手艺甚至快要胜过你。冰箱里还装着那盒蛋挞，是他第一次来时送的礼物。
+
+你们约会了三个月。也许，他真的以为这一次会让你们的关系更进一步。
+
+@bg:bedroom-warm
+
+那晚你们做了几次。
+
+其实到了后面，你已经有些心不在焉，动作机械，思绪早就游离了出去。
+
+你甚至在想别的事情，甚至有那么一秒，你琢磨着这家酒店的床垫质量是否足够好——如果出了事，家族会不会连床垫一起打包带走。
+
+不过你很快调整了状态。
+
+先花了一点心思掩盖自己的心不在焉，偶尔俯身吻他，扣紧他的腰，恰到好处地在某些节奏上配合他，让佩德罗误以为你们依旧热烈。
+
+毕竟你很擅长这个。
+
+完事后，佩德罗靠在你怀里，喘息还未平复。他的手指懒懒地在你胸口画圈，看上去心情并不特别好。
+
+他下周就要回国了，至少他是这么宣称的
+
+而你半个字也没挽留他
+
+@cg:file:cg-cufflink.webp
+@bgm-file:The Executioner's Gait.m4a
+
+曾经有人称你的家族为巴黎的波吉亚，有人将此看作一种诽谤，但你的家人却从未因此起诉过任何人
+
+“能用毒药解决的事情为什么要麻烦律师呢？”
+
+他们甚至还挺引以为傲的，你知道，你其实也挺喜欢这种药，无色无味，顷刻暴毙，体面得像是在为教皇执行安乐死。
+
+@bg:bedroom-blood
+
+你动作轻柔地掀开被子，起身，从床尾的风衣口袋里摸出那把小巧的折叠刀
+
+冷光在掌心闪了一瞬
+
+接着，你回到床边，坐在他身旁，手心覆上他裸露的后颈。
+
+他本能地想笑，却在你一刀划下去的瞬间抽搐了一下。
+
+他猛地睁开眼，挣扎着要翻身，却被你死死按在床上。
+
+你不是第一次用刀子，但这次的动作有点失控。
+
+佩德罗的呼吸越来越急促，他用尽力气抓住你，像是最后的求救。
+
+最后，他的手终于松开了，你缓缓松手，看着床单被血浸湿，温度正一点一点消退。
+
+@bg:bathroom
+@bgm-noir
+
+你站在浴室门口，深吸一口气，鼻腔里仍然残留着消毒水混着血的腥气。镜子里的人有点苍白，眉眼却一如既往，没到留下黑眼圈的程度，夜色会替你掩盖一切。
+
+你已经将尸体处理掉，不出意外的话警方会将此定性为一次失败的毒品交易，但佩德罗的遗物和血迹依然残留在房间中。
+
+佩德罗的西装半搭在床尾，你翻找他的口袋，取出了几枚硬币、一包口香糖和那条坠着十字架的银链子。
+
+@game:cleanup
+
+这些东西或许会被误认为是偶然遗留，但你知道家族的人不会允许任何偶然。
+
+你将所有私人物品包裹在酒店房间的一块镇纸中，细心打包，打算处理干净。
+
+你抽了几张酒店提供的一次性毛巾，仔细擦拭浴缸边沿那些零碎的溅点。
+
+血液干涸得比你预想得还快，像是佩德罗迫不及待想要留下痕迹。
+
+你拧干毛巾，把它扔进黑色塑料袋。
+
+地板上，一只断裂的袖扣滚落在排水口边缘，你捡起来，指腹轻轻摩挲着那枚金属。
+
+你抽出纸巾仔细擦拭，直到它恢复了光泽。
+
+你慢条斯理地将它收入风衣内袋。
+
+@cg:file:cg-window.webp
+
+全部完成后，你走到落地窗前，透过玻璃看见外面的街道已经被洒水车冲刷过，地面湿漉漉的，夜色像是被彻底洗净。
+
+你戴上皮手套，整了整领口，最后顺手将酒店提供的一次性火柴盒塞进口袋。
+
+上面印着：We Deliver Luxury Without Consequences
+
+# 亚瑟
+
+@!pov-arthur
+@bg:alley @gold @rain @grain @bgm-noir
+
+亚瑟：妈的
+
+你的鞋底正踩在一个水洼中，溅起来一身积水。
+
+@cg:file:cg-alley-figure.webp
+
+你找了面墙靠着，左眉角挂着血，衬衣被扯裂，手里还捏着个皱巴巴的烟盒——但是你丢了打火机。
+
+半小时前，你全身湿透地踏进那家酒馆，点了一杯金汤力，似乎准备用上一整晚来把它喝光。
+
+@bg:pub
+@bgm-file:Swaggering Shuffle.m4a
+
+但是你不是来喝酒的，对吧？
+
+你的目光最终落在角落那张二十一点的桌子上
+
+亚瑟：来一手最小注。
+
+@game:blackjack
+
+你把两枚二十镑筹码拍在投注区上，起初根本没人在意你——直到你连续赢了三局。
+
+嘿，你真是个算牌天才！
+
+但你考虑过后果吗？
+
+@cg:file:cg-arthur-pub.webp
+
+你叫亚瑟.柯克兰。
+
+你是那种用数学运算来对抗运势低迷的赌棍，不过你也不是赌棍——毕竟你没输过钱。
+
+你对自己的定义更像是一个——骗子。
+
+赌徒：你他妈是不是出千！
+
+看吧，他们总能把自己的问题怪罪于客观情况。
+
+亚瑟：我不过是动了动脑子
+
+赌徒：动脑子也是出千！
+
+真是没空陪傻子闹了。
+
+@bg:pub
+
+这是你出拳时脑子里的想法。
+
+你承认自己确实醉了些，谁知道那些酒水里加了什么料？
+
+@!shake
+
+你在一片砸瓶子的声音中被按在桌上，再跌在地上，最后被拎着丢出了后门。
+
+@bg:alley
+@bgm-noir
+
+你跌进夜雨如注的巷子，带着一身污泥和血痕。
+
+更糟的是，坏情绪又出现了。
+
+# 亚瑟的童年
+
+@bg:london-day @grain
+@bgm-file:Vast Longing.m4a
+
+你的母亲把车钥匙扔到地上，看上去怒不可遏，你知道她刚和别人大吵一架，眼下正准备去喝个烂醉。
+
+维多利亚.柯克兰：看来你要自己走回家了，亚瑟。
+
+亚瑟：...
+
+维多利亚.柯克兰：冰箱里有意大利面，你可以用微波炉热着吃。
+
+是啊，过期的意大利面和坏掉的微波炉，真是太棒了。
+
+@bg:flat-poor
+
+广播：...这是战后最严重的自然灾害之一，为什么说是之一？人类造的孽还不够？
+
+你觉得也许如果伦敦也塌了会很好。
+
+@branch 直觉:直觉行事|NEXT 理性:理性算计|NEXT
+
+广播继续播放着。
+
+广播：预计死亡人数将超过两万...还有很多人埋在废墟中...
+
+最好把你和厨房一起埋进去，就不用再去背单词、解释没人签字的联络本了。
+
+你没有特别在听了。
+
+你不记得那晚几点睡的。
+
+@cg:file:cg-arthur-young.webp
+@bgm-noir
+@!siren
+
+你醒来是因为听到了警笛声，这对于你来说倒不算什么陌生的事。
+
+邻居：他要炸政府大楼！
+
+你扒在窗台，看见街对面一个男人被按倒。
+
+警察：都让开！凌晨两点没人睡觉吗？
+
+邻居：是你把我们吵醒了！
+
+该死的条子。
+
+@cg:file:cg-arsonist.webp
+@bgm-file:Vast Longing.m4a
+
+纵火犯：.............
+
+亚瑟：.............
+
+你没看错，那人绝对是笑了一下。
+
+你尝试露出相同的笑，但你做不到。
+
+@bg:flat-poor
+
+法案内容：英格兰和威尔士的刑事责任年龄是14岁，也就是说，只要14–17 岁，即便心理未成熟，也可能被逮捕、起诉、判处罚款、社区令、甚至被送进青少年拘留所。
+
+你深吸一口气，继续翻看法条。
+
+法案内容：青年法庭禁止媒体披露 10–17 岁儿童的身份。法院里，会有父母或监护人全程陪同。
+
+你想象了一下那个场面：你的母亲喝得烂醉，对法官破口大骂。
+
+法案内容：最高刑期：10–13 岁仅在严重案件（如谋杀）可判重刑；14–17 岁则可处两年拘留加社区令。
+
+你在思考炸掉警察局算不算一种严重案件。
+
+维多利亚.柯克兰：查什么呢，小子？
+
+亚瑟（童年）：微积分。
+
+但至少现在，你学会了说谎。
+
+@bg:london-day
+
+在那之后，你在每件事上都撒谎。
+
+你曾故意在泰晤士河南岸逗留一个夜晚，一次次换着口音讲述不同的身世背景，靠撒足够多的谎，来判断这些可怜虫是否具备最基本的分辨力。
+
+令人惊讶的是，绝大多数人都信了。
+
+# 相遇
+
+@!pov-francis
+@bg:alley @cold @rain @grain @bgm-noir
+
+你处理掉了佩德罗的遗物，这是件伤感的事情，但你会撑过去的，对吧？
+
+就在你准备离开的时候，听到巷子深处传来轻微的溅水声。
+
+你看见有个人瘫坐在地，金发被雨打湿，像是一只落水的野猫。他浑身脏兮兮的，手里捏着一个皱巴巴的烟盒。
+
+？？：喂，有火吗
+
+你犹豫了一秒，或许可以忽略他，毕竟这又不是你杀的，自然也没必要为他量身定制一套清道夫方案——话说回来他杵在那本身也就是一套完美的“街头斗殴致死”方案。
+
+但你走上前，给他点燃了那根烟。
+
+@game:match
+
+@cg:file:cg-match.webp
+@bgm-file:Francis.m4a
+
+火光一瞬照亮了他的脸：眉骨裂开了，鼻梁下还有一道血痕。他的表情很得意，像是刚从某场毫无胜算的牌局中大获全胜。
+
+？？：谢了
+
+你转身，准备离开。但他的手指忽然勾住了你风衣的一角。
+
+？？：这么晚还在这附近逗留，风衣上还有血，你绝对有些不可告人的秘密吧。
+
+他的语气并不像是威胁，更像是开个玩笑。
+
+弗朗西斯：你也知道这是秘密。
+
+他愣了一下，然后大笑起来。
+
+？？：那就带着你的秘密滚吧。
+
+@bg:cafe
+@bgm-noir
+
+店主：请尽快享用您的闪电泡芙，奶油会塌陷
+
+但是你不介意等待。
+
+@cg:file:cg-newspaper.webp
+
+《卫报》第十三版用十七个词总结了佩德罗的死讯：年轻有为，涉嫌毒品交易，溺亡。
+
+你当然知道不是真的溺死。
+
+没有举报，没有目击者。连那个意外闯入现场的混蛋也像蒸发了一样。你等了整整一周，而那个麻烦都没有露面。
+
+你擅长处理麻烦，你小时候就会偷偷祈祷书里藏刀片，然后拿来威胁那些多事的修士，现在你把它们磨得更加锋利。
+
+你很久没有再想起在唱诗班的那段时光了。
+
+毕竟那也不是什么愉快的回忆。
+
+@bg:fountain
+@bgm-file:Never Forget.m4a
+
+在教会的那段日子，你试着偏离过轨道。
+
+最后一年，你喜欢上一个叫安东尼奥的西班牙男孩，他唱圣咏的时候总会偷偷咬尾音，因为他嘴里含着硬糖。
+
+你们总是逃掉弥撒，溜到许愿池边，把整天都花在肆无忌惮地亲吻上，安东尼奥有双碧绿的眼睛，吻起来像夏天。
+
+@cg:file:cg-spain.webp
+
+安东尼奥（童年）：我总得给你点时间，让你先想好愿望，不是吗？
+
+你从来不许愿。
+
+弗朗西斯（童年）：告诉我。
+
+安东尼奥（童年）：我的愿望只有一个。
+
+弗朗西斯（童年）：嗯？
+
+他玩弄着你的头发，看上去很认真。
+
+安东尼奥（童年）：我希望夏天永不结束
+
+你从来不相信“永远”，你只相信这一刻。
+
+你等着一个拥抱，结果等来了结局——家族很快发现了这一切。波诺弗瓦家族的人一向不喜欢“意外”，他们尤其不喜欢一个不守规矩的小孩变得太有自己的想法。
+
+离开的前一天，你们又见了一次。还是那个地方，还是那个许愿池，还是白鸽飞起的傍晚。
+
+他扑过来，抱住你，像是抱住整个世界。
+
+弗朗西斯（童年）：你以后会想念我吗？
+
+安东尼奥（童年）：当然了我会每天都想你
+
+弗朗西斯（童年）：真的？
+
+安东尼奥（童年）：我会像想念夏天一样想你
+
+你慢慢抱住他。
+
+弗朗西斯（童年）：你说得对，我像夏天。
+
+你把他按进了池水里。
+
+@bgm-noir
+
+弗朗西斯（童年）：但是夏天也是会结束的。
+
+@bg:cafe
+
+门被猛地推开，风铃乱响。
+
+一个精瘦的身影湿透着闯进来，目光像雷暴一样直直落在你身上。
+
+他看起来像是刚从垃圾堆里捡回命。
+
+他——走向了你。
+
+？？：你果然在这里啊
+
+他迅速滑入你对面的座位，捻起你盘中那颗樱桃放入口中，慢条斯理地舔掉手指上的奶油。
+
+@cg:file:cg-arthur-cafe.webp
+@bgm-file:Strike (Main Title).m4a
+
+？？：我是亚瑟.柯克兰，现在我有九十秒解释情况，然后那三个绅士会过来，把我拖出去，在某条巷子里用我自己的脑浆重新粉刷墙壁——别问我怎么知道的
+
+亚瑟：你只需要配合我演这一出，保证这是你今年最有趣的一场戏。而且...我会欠你一个人情
+
+你看到那三个人撞开了一对倒霉的情侣，正带着某种信念感向你们走来，毫不掩盖手指上的火药痕迹。
+
+亚瑟：30秒，赌不赌？
+
+这是个机会，对吧？
+
+@branch 直觉:直觉行事|NEXT 理性:理性算计|NEXT
+
+弗朗西斯：亲爱的小亚瑟，冒着么大的雨也要来见我，我的确欠你一个人情。
+
+亚瑟身子一松，慵懒地靠在椅背上。
+
+暴徒A：你们两个认识？所以他是来见你的？
+
+亚瑟：不然呢？我看起来像是来见你们的吗？
+
+他挺直肩膀，然后转向你——不得不说又让他给装到了。
+
+亚瑟：很抱歉，亲爱的，我在这里没兴致了，或许你愿意带我去你家？
+
+@branch 直觉:直觉行事|NEXT 理性:理性算计|NEXT
+
+@bg:alley-day
+@bgm-noir
+
+亚瑟：左转，第二个路口右转。
+
+雨仍在下，但你们没时间撑伞。拐过几个弯，穿过一条窄巷，最后钻进一家古董书店。
+
+从书店的后门出去，你们进入了另一条街道，确认没人跟踪后，亚瑟终于放松下来，靠在一面砖墙上。
+
+亚瑟：他们确实是来找我的，我在他们的地下赌场赢了一大笔，谁都知道他们在管市场。
+
+亚瑟：他们开始想办法清扫‘不稳定因素’，这其中我排第一。
+
+其实你觉得排第一的应该是你自己。
+
+弗朗西斯：他们不记得你长什么样？
+
+亚瑟：你能分得清不同的老鼠长什么样吗？
+
+亚瑟：说实话，我没想到你会这么快进入状态。
+
+亚瑟：通常像你这样的人会直接起身让我滚开，可你没有，你知道这很容易让人误会。
+
+弗朗西斯：误会什么？
+
+他忽然贴近你，手指滑进你风衣口袋，摸出一盒火柴，熟练地点燃烟。
+
+亚瑟：当然是误会你喜欢我啊。
+
+# 亚瑟的公寓
+
+@!pov-arthur
+@bg:bathroom-elegant @warm @grain @bgm-noir
+
+你现在全身又湿又冷，因为躲避追踪耗得精疲力竭，同时你内心深处那一点微小的好奇心也在驱使你行动。
+
+直觉告诉你，欠下这个人越多的人情，整个事件就会变得越发有趣。
+
+你看着镜中映出的那个影像。
+
+你扯了扯嘴角，想模仿一下那个笑容，但却总是少了点什么。
+
+柜子里只有几瓶香水和备用牙刷，干净得不像有人住，好在你洗干净了自己，吹了头发，并找到了一件干净的白衬衫！
+
+现在，你该去找那个家伙了
+
+@branch 直觉:直觉行事|NEXT 理性:理性算计|NEXT
+
+@cg:file:cg-francis-reading.webp
+
+你看到他坐在沙发上看书，看到你之后他把书扣在沙发扶手上，抬起头。
+
+你环顾四周，屋子里的基础设施一应俱全且设置精良，但大部分都不像有人用过，这间屋子里最陈旧的东西就是对方手中的那本书，你看清那是本《一千零一夜》
+
+你注意到那是一本卷了边的《一千零一夜》，这有点出乎你的意料，在你看来这家伙多半会看《君主论》之类的书。
+
+亚瑟：你根本不住这里吧？
+
+？？：你要的是浴室，又不是住处。
+
+不怎么友好，对吧？但是你可以试着逗逗他
+
+亚瑟：一千零一夜？你喜欢海盗还是幻想自己是贵族？
+
+他没理你，有点无趣。
+
+你随手拎起沙发背上的牛仔裤穿上，就在弯腰的时候，口袋里的东西掉了出来
+
+？？：别动
+
+@cg:file:cg-id.webp
+@bgm-file:Vast Longing.m4a
+
+你发现是你的学生证掉出来了
+
+还是正面朝上，照片上你穿着正装，头发修整得一丝不苟，嘴角带着一点倦意，名字印在最下面
+
+？？：我还真没想到
+
+没想到什么，没想到你竟然识字吗？
+
+亚瑟：波诺弗瓦先生
+
+只有两种人会把名字绣在衣服上：小孩和自以为是的有钱人。
+
+至于那个F，可能是句脏话吧。
+
+？？：弗朗西斯
+
+？？：弗朗西斯.波诺弗瓦
+
+你翻了个白眼，捡起学生证。
+
+亚瑟：至少你今天有了新的收获
+
+之后，你推门而出，雨声迅速吞没你的脚步
+
+但是你觉得自己还会回来。
+
+# 站台
+
+@bg:station @grain @bgm-noir
+
+@bg:station
+
+# 炽烧
+
+@!pov-francis
+@bg:car-rainy @cold @rain @grain @bgm-noir
+
+车辆行驶中
+
+窗外的景色一幕幕后退，黑夜在玻璃上映出你的脸。
+
+你已经习惯了这些路过的风景，习惯了雨水敲打车窗的声音，习惯了这一切。
+
+直到那一瞬间，车灯扫过一片孤坟。
+
+@bg:hunting-ground
+
+你没有减速，你已经见怪不怪。
+
+终于，那个立在夜幕中的猎场牌子，像一具腐烂的遗骸，从雾气中缓缓浮现。
+
+你把枪藏在驾驶座下面，这是因为你从来不习惯用枪
+
+到底谁在乎过你的感受？
+
+草坪上空空荡荡，一辆卡车停在路边，看样子家族的人已经等待许久
+
+伊万：伊万.布拉金斯基，目前在伦敦警局
+
+@bgm-file:Evan.m4a
+@cg:file:cg-ivan-truck.webp
+
+一张新面孔，斯拉夫人的面孔
+
+在苏联解体后这些人迅速地涌来欧洲，就好像雨天逃难的蚂蚁
+
+这不是个恰当的比喻
+
+因为面前的人可和蚂蚁沾不上半点边
+
+他弯腰为你打开车门，而你只是敷衍地拂过他的手掌
+
+弗朗西斯：警察应该不是第一次做这种事吧？
+
+伊万：对我而言，是第一次，但我没得选。
+
+他看上去很期待你的共情
+
+是时候击破他的期待了。
+
+弗朗西斯：而我不是没得选。
+
+那当然是一句谎言
+
+一个为朋友而撒的谎
+
+@cg:file:cg-gilbert-car.webp
+@bgm-file:Never Forget.m4a
+
+基尔伯特。全名基尔伯特.贝什米特
+
+你们是在大学认识的
+
+那或许是你人生中最后一段自由时光了，于是你决定像夏末的蝉一样活得恣意
+
+这其中也包括去结交一个红着眼睛用纸杯喝啤酒的朋友
+
+@cg:file:bg-pub.webp
+
+那个晚上，你看着基尔伯特在夜店里同时完成课程讨论、通宵买醉和跟女生调情。
+
+那人身上有种古怪的感召力，总像是在对抗命运，又好像根本不把命运当回事
+
+你向往这样的生活
+
+基尔伯特：你给我的感觉很奇怪，弗朗
+
+基尔伯特：你看起来就好像能预知死亡一样
+
+弗朗西斯：通常我只能预知自己的死亡
+
+你没说谎
+
+# 箱子
+
+@bg:box-ground @cold @grain
+@bgm-file:The Executioner's Gait.m4a
+
+你发现箱子已经准备好了
+
+永远不该怀疑家族的办事效率，对吧？
+
+@branch
+
+箱子里堆满了叠得整整齐齐的灰色毯子
+
+你把毯子一条一条掀开
+
+终于你看到了那颗沾血的脑袋
+
+尸体的头顶上有一个洞眼，薄薄的血痂黏在那头浅得发白的头发上，像是一枚红色的硬币。因为死亡时间长，尸体脸色苍白，上面有一层浅浅的黑色粉末
+
+你知道这意味着什么
+
+某个死者深信不疑的人在离他非常近的地方开枪射击，子弹打中他的脑袋，那些粉末都是火药粉痕
+
+@bg:street-morning
+@bgm-file:Never Forget.m4a
+
+毕业后你总能听到基尔伯特的消息，关于他成为了赛车场的常客，又或者他主导设计了法兰克福的一座大桥
+
+上个圣诞节他还打电话给你，那时候他正准备向喜欢很久的女孩表白
+
+弗朗西斯：这有什么难的？你都认识她一辈子了！
+
+基尔伯特：我也只认识她一辈子而已！
+
+他是安全的
+
+但一个月后，他给你打了个电话，说这件事只有你办得到
+
+那通常不会是什么好事
+
+@cg:file:cg-beer.webp
+@bgm-file:Vast Longing.m4a
+
+基尔伯特：我去了医院
+
+基尔伯特：我会短暂地看不见东西，手也一直在抖
+
+他谈论这件事就像在读别人的病例，表情没变过
+
+基尔伯特：我得买把枪
+
+弗朗西斯：............
+
+基尔伯特：别这么看着我，弗朗，我知道你有本事弄来。
+
+基尔伯特：我知道你的家人都做什么。
+
+你还能说什么呢？
+
+@branch
+@bg:hunting-ground
+
+那天夜里湖面有一层白雾
+
+@cg:file:cg-gilbert-lake.webp
+
+基尔伯特：等我死后，你去把我画草稿的笔记本寄给莉兹
+
+你能看出那个笑容中刻骨的伤感
+
+基尔伯特：配文我想好了，就写，等我死后你就知道我有多喜欢你
+
+弗朗西斯：像个混蛋
+
+基尔伯特：啊，她会理解的
+
+@!gunshot
+@bg:hunting-ground
+@bgm-file:The Executioner's Gait.m4a
+
+那一枪很准。
+
+你走近确认对方彻底没了呼吸，才把枪放回车里
+
+你没有任何表情，只是抬头望了一眼天空，看见有星光
+
+那是你唯一一次希望有人从天上看着自己
+
+伊万：沉进湖里应该可行
+
+之后你看着伊万将石块放进箱子，然后小心翼翼地将毯子重新摆好，盖上尸体
+
+你没再说一句话
+
+口袋里有烟，但你不敢在这里贸然点火，你不想惹麻烦，你的手指开始无意识地摩挲着枪柄，那不是你的习惯动作，而是一种借由机械感缓解钝痛的尝试
+
+伊万：你要去吃点什么吗？
+
+弗朗西斯：....
+
+# 餐厅
+
+@bg:diner @warm @grain @bgm-noir
+
+你们驱车去了不远处的一家小餐厅，灯光昏黄，空气里弥漫着甜菜汤和烤面包的味道
+
+伊万：........
+
+弗朗西斯：........
+
+他确实不会找话题，你不关心家族赌场的装修风格，对他圣彼得堡的童年经历也毫无兴趣
+
+伊万：吃这个会感觉好一点
+
+他把一支棒糖递给你，看起来是在前台拿的
+
+弗朗西斯：我不怎么喜欢吃甜的
+
+@cg:file:cg-ivan-diner-smile.webp
+@bgm-file:Evan.m4a
+
+伊万：但是你脸色很难看
+
+伊万：就像是埋葬了自己的过去
+
+弗朗西斯：那你应该给我一把铲子而不是糖
+
+他没接话，只是望着你，像是在期待着什么
+
+弗朗西斯：............
+
+伊万：所以你想吃点什么？或者喝一杯？
+
+弗朗西斯：你是认真的吗？
+
+你声音很轻，却带着一丝讥讽。
+
+@cg:file:cg-ivan-diner-flat.webp
+
+伊万：我是说——
+
+弗朗西斯：你觉得我杀了一个朋友之后，会因为有人请我喝一杯，就——
+
+弗朗西斯：就他妈重生了吗？
+
+@cg:file:bg-diner.webp
+
+伊万的喉咙动了动，没有说话。
+
+他把糖收回去，手指用力地捏着塑料纸，像在压碎某种尚未萌芽的希望。
+
+伊万：对不起，我...
+
+？？：真巧啊，波诺弗瓦先生
+
+@bgm-file:Midnight Tango.m4a
+@cg:file:cg-arthur-candy.webp
+
+你们同时转过头，看着亚瑟.柯克兰站在餐厅门口，他的金发乱糟糟的，其中挑染过的一抹红色格外醒目
+
+他转动着碧绿的眼珠，像是刚从梦里醒来
+
+然后他走上前，扬起手，把前台装糖果的玻璃罐整个倒在了他们的桌上。
+
+# 亚瑟的一年
+
+@!pov-arthur
+@bg:station @grain
+@bgm-file:Vast Longing.m4a
+
+你的这一年过得像是偷来的。
+
+七月底，你拿到了学位
+
+那张纸比你想的还要薄，很难相信你曾将自己的人生全部押在这上面
+
+你在人群中穿梭，满身灰尘，灰心丧气，就像其他人一样，也许人群中的每个人都知道，他们什么都没有得到，一无所有。
+
+你握住行李箱粗厚的手柄，指关节上结痂的伤口随着力道再次裂开
+
+又是一次纠纷，一场牌局，一个覆水难收的周六夜
+
+你想装作行李箱被填满的样子，但轮子在地上滚动的声音出卖了你
+
+那里面空荡荡地装着你仅剩的全部家当——但是你已经没有家了
+
+@bg:london-day
+
+两年前你的家人决定卖掉房子
+
+尽管你看不出还有什么卖的意义，它差不多变成了一栋危楼
+
+你想起自己第一次离开那栋危楼时穿着薄风衣和长裤，就这样拖着崭新的行李箱踏上前往伦敦的列车
+
+但后来，你用皮外套和破洞牛仔裤代替了之前的行头
+
+你慢慢意识到保有生命中最不堪的部分才能让自己感到体面
+
+如今，你的行李箱还在，崭新得有些滑稽
+
+@bg:station
+
+你跟随着大部队行走，这些人多半都希望能够在金融城讨口饭吃，而停下来的那些则期待着拿到教职，但没有人能完全称心如意
+
+这些队伍，人群，这些沮丧的人——他们总是在害怕，害怕愿望落空，害怕失去体面
+
+你看着一列火车擦身而过，然后转过身，拖着沉重的步伐离开火车站，走进了一家酒馆
+
+你从口袋里掏出火柴，纸质的包装盒已经被磨得发软，上面的文字依稀可辨
+
+We Deliver Luxury Without Consequences
+
+你为爱犯了一个错
+
+@cg:file:cg-arthur-bartender.webp
+@bgm-file:Fuego y Ritmo.m4a
+
+混迹下流的生活让你如鱼得水
+
+你很快记住了哪张桌子的小费最多，哪种牌桌边的客人会在赌局开始前喝醉
+
+你懂得怎么转换口音，怎么故意犯错，怎么在一夜横扫五千英镑后，第二天倒贴回去三千
+
+你亲手发过无数张牌，也见证过无数人的贪婪和软弱，你甚至能凭借一个人手指敲桌的频率来判断对方在牌桌上的作风是谨慎还是激进
+
+夜店灯光跳动闪烁，你站在吧台后，玻璃瓶倾倒酒液的声音，像刀锋切割空气
+
+@cg:file:cg-arthur-singing.webp
+
+白天是荷官，晚上当侍者，深夜的时候，你就抱着吉他坐在台上慢悠悠地唱着歌
+
+你的声音就像你的人一样干巴巴的，仿佛非要被逼到极限，才能吼出几分活力来
+
+你天生有种复杂的矛盾气质——聪明而狡黠，却又带着一种自甘堕落的狼狈
+
+@cg:file:cg-arthur-dealer.webp
+
+你能一眼看出发牌顺序的漏洞，也能用三种语言哄赌客签字
+
+赌场老板怀疑过你作弊，几次想试探你的底细，被你用几张假身份文件打发回去
+
+因为你用的钱从不落在账上
+
+有一段时间你开始盘算混进东区赌场的管理层——但你很快打消了这个念头，因为你意识到自己还在等待
+
+@bg:street-morning
+
+一年过去了，你不再纠结当时为什么没留下，也不再去追问那天之后弗朗西斯去了哪里
+
+你将自己打磨成了一把利刃，只待出鞘的那一瞬间
+
+终于，你等来了机会
+
+# 重逢
+
+@bg:diner @warm @grain @bgm-noir
+
+弗朗西斯拿起一支糖果，剥开放入口中，绷紧的脸部线条逐渐变成了一种饶有兴味的神情
+
+但这样的神情却并不能让他对面的那个大个子满意
+
+你从对方的坐姿和无意识的手部小动作推断这家伙八成是个条子，在这座城市无依无靠，而且此刻正满腔愤懑。
+
+？？【伊万】：你的朋友？
+
+你敏锐地注意到弗朗西斯微微发白的脸色
+
+弗朗西斯：熟人而已
+
+@bgm-file:Francis.m4a
+
+是啊，为什么不呢，你们可是在唱诗班一起唱歌的关系呢。
+
+？？：布拉金斯基，伦敦警局。
+
+他掏出名片，动作就像是掏出一把枪
+
+亚瑟：柯克兰，守法公民
+
+你正挖空心思，准备想点更尖刻的言辞
+
+弗朗西斯：我们谈完了，伊万，回去的路上注意安全
+
+弗朗西斯：我和他回去
+
+伊万：回哪里
+
+几乎是头一次，你看到弗朗西斯露出笑容
+
+弗朗西斯：当然是回家
+
+# 夜路
+
+@!pov-francis
+@bg:street @cold @grain @bgm-noir
+
+街灯昏黄，雨后的柏油路面泛着一层薄薄的反光
+
+你风衣的下摆恰到好处地盖住了装枪的口袋
+
+隔着一层布料，你的手指慢慢抚过冷硬的金属，就好像那样能给自己平添多少勇气一般
+
+最终你的手指停顿在了那个小巧的玻璃瓶上，指甲则神经质地在软木塞上慢慢磨蹭着。
+
+@bg:diner
+
+斯拉夫人离开时的动作幅度很大，但这只是为了掩盖另一个更加隐秘的举动，那双浅色的眼睛死死地盯着亚瑟，而后者站在十米开外，回敬了轻蔑的一瞥
+
+伊万：别把事情搞复杂
+
+你感觉到口袋随之坠了一下
+
+亚瑟：该走了，亲爱的
+
+那音调古怪得带着几分滑稽，你忍不住笑了起来
+
+@bg:street
+
+你目送着伊万的车消失在第二个转角，但那种如释重负的感觉却并没有如期而至
+
+你放慢了速度，刚好可以看到亚瑟.柯克兰的后脑，金发乱糟糟地翘起来，挑染的部分在夜色中显得触目惊心，仿佛尚未凝固的血迹。
+
+@cg:file:cg-night-walk.webp
+
+如果这时候他扣动扳机，那缕头发应该能够巧妙地掩盖住洞口。
+
+亚瑟：你知道吗，我一直都在想一个问题
+
+你的手指在口袋里收紧，小心翼翼地调整着枪支的角度。
+
+弗朗西斯：什么问题？
+
+@bgm-file:Strike (Main Title).m4a
+
+亚瑟：为什么每次我遇到麻烦，你都会出现？
+
+亚瑟：就好像你一直在暗中保护我一样，这让我觉得自己很特别。
+
+软木塞的边缘压得你指尖发疼
+
+弗朗西斯：大概是巧合吧
+
+其实你也不确定
+
+亚瑟：巧合？
+
+亚瑟：连续三次都是巧合？弗朗，你要么是我的守护天使，要么就是个变态跟踪狂
+
+弗朗西斯：你更希望我是哪一个？
+
+亚瑟：想听实话吗？
+
+@cg:file:cg-arthur-night-turn.webp
+
+他停下脚步，转身面对你，那双金绿色的眼睛在路灯下闪闪发光
+
+亚瑟：我希望你是个变态跟踪狂。至少那样的话，我就知道你是对我有想法了
+
+# 公寓
+
+@bg:flat-night @warm @grain
+@bgm-file:Almost asleep.m4a
+
+你的公寓仍保留着人刚离开时的样子。你从不留下太多痕迹，也从不刻意带走什么——情感的牵绊极其危险，你的家人曾这样告诫
+
+每一次离开都可能是永别，而痕迹意味着线索，线索，正如伊万所言，意味着麻烦
+
+你刚打开灯，亚瑟便熟门熟路地绕过柜子，径直将自己扔进沙发
+
+上一次见面时他苍白瘦削，一副营养不良的样子
+
+@cg:file:cg-arthur-sofa-lazy.webp
+
+如今他看上去健康了一些，外套随意滑落，露出一截微黑的皮肤
+
+亚瑟：我太累了，每天都在和全世界最难缠的蠢货打交道。
+
+弗朗西斯：很遗憾，世界上大部分人都是难缠的蠢货。
+
+你打开冰箱，其实里面也没什么东西
+
+弗朗西斯：热可可还是酒？
+
+亚瑟：热可可，我现在不像个大人，别给我酒精。
+
+弗朗西斯：我还以为你整天和这些东西打交道。
+
+亚瑟：二十五岁，弗朗，二十五岁才算真正长大
+
+他扯了扯领口，懒洋洋地抬起目光
+
+亚瑟：我希望自己能活过二十五岁，但谁又能事事如意呢？
+
+你顿了一下，但很快恢复了镇定，不动声色地打开火
+
+弗朗西斯：所以你要喝甜一点？
+
+亚瑟：苦一点
+
+他重新埋进沙发，声音听起来有些沉闷
+
+亚瑟：上一次你在看《一千零一夜》。
+
+弗朗西斯：记性不错
+
+亚瑟：毕竟我还要靠自己的聪明才智活下去
+
+亚瑟：其实我觉得《一千零一夜》只讲了一个故事，关于她每晚都要讲一个故事来拯救自己的生命。一千零一个夜晚，一千零一个故事。
+
+他抬起头看向你
+
+亚瑟：她一定乐在其中。
+
+你停止了搅拌
+
+弗朗西斯：为什么这么说？
+
+亚瑟：因为爱一个随时可能杀死你的人需要很大的勇气，不是吗？
+
+亚瑟：就像出海航行或是盗走宝藏一样危险
+
+弗朗西斯：也许她只是想证明自己的聪明才智。
+
+亚瑟：也许
+
+亚瑟：但我更愿意相信，有些人值得你为他们冒险，即使这意味着你可能会失去一切
+
+你重新转向炉子，煮可可的动作很慢，像是在准备宗教仪式
+
+@bgm-noir
+
+@bg:cocoa-kitchen
+
+你洒了一点肉桂粉，又加了几滴香草精，你的手在微微颤抖，在很大程度上，你是故意的
+
+最后你从口袋里取出那个小玻璃瓶，看着里面的白色粉末。
+
+@cg:file:cg-bottle.webp
+@bgm-file:The Executioner's Gait.m4a
+
+伊万：只需要一点点
+
+伊万：别把事情搞复杂
+
+使用得当的话，只要十五分钟对方就会在昏睡中停止呼吸
+
+@branch
+
+也许你刚才抖洒了一些
+
+又或许，你根本没必要把整瓶都倒进去
+
+那毕竟是成人的剂量
+
+而亚瑟.柯克兰，显然不像个大人。
+
+亚瑟：我可以弹这个吗？
+
+@bg:flat-night
+@bgm-noir
+
+你看见他抱起客厅角落的那把吉他
+
+弗朗西斯：当然
+
+弗朗西斯：你会弹？
+
+亚瑟：不会
+
+他随手弹了几个和弦，音色不太准
+
+亚瑟：但所有人都以为我会，是不是很厉害？
+
+弗朗西斯：至少我会质疑一下
+
+你将可可放在茶几上。
+
+两杯看起来毫无二致
+
+除了你自己，恐怕没人能够分辨
+
+亚瑟：这是挑战吗？
+
+亚瑟：你很幸运，因为在三分钟前我下定了决心要把这玩意学会。
+
+弗朗西斯：祝你好运，因为我也不会。
+
+你拿起自己的那杯喝了一口
+
+这可以打消对方的疑虑，但其实也没什么必要
+
+弗朗西斯：这是一个朋友留下的，他已经去世了
+
+你当然知道对方是怎么去世的
+
+@bg:concert-rooftop
+@bgm-file:Never Forget.m4a
+
+你第一次见到罗德里赫，是在维也纳的一场个人音乐会上
+
+那时你刚大学毕业不久
+
+你在观众席上凝视着那张专注的侧脸，看着那双手如何在琴键上抚摸、滑动
+
+@cg:file:cg-roderich-piano.webp
+
+那简直太过火了，就像在调情一般。
+
+演奏结束后，钢琴师站起身，如同中世纪的国王般接受四面八方呈上的敬意
+
+@bg:concert-rooftop
+
+如今国王已逝，他英年早逝的惋惜也一同尘封进艺术圈的谈资，并逐渐淡去
+
+或许在罗德里赫的人生哲学中，这几周的快餐恋爱不足以发展成一段稳定、牢固的感情
+
+他似乎仍活在几个世纪之前的欧洲，坐在钢琴前，敲动琴键直到手指流血
+
+一次演出结束后，你们来到了音乐厅的天台上
+
+初夏的风穿过塔楼之间，城市空空如也
+
+罗德里赫靠在半人高的护栏上，几缕发丝被吹得凌乱，看上去有些疲惫
+
+@cg:file:cg-roderich-rooftop.webp
+
+罗德里赫：你买吉他了？
+
+他的声音中带着一丝苦涩。
+
+弗朗西斯：偶然买的，放在公寓也没怎么碰
+
+你走过去，站在他身侧，目光随意地掠过远处的钟楼与密集的红顶屋檐
+
+弗朗西斯：你不喜欢？
+
+罗德里赫：我不知道
+
+罗德里赫：我只是觉得害怕，觉得像是被抛弃了一样
+
+罗德里赫：钢琴和古典乐已经过时了，大家都更热爱简单、直接、粗暴的声音，像吉他，像电子鼓，还有那些流行音乐...
+
+弗朗西斯：....
+
+现代艺术或许会毁掉你的行情，但不会要你的命
+
+你看着街上有个男人走出转角处的电话亭，亭里的光转瞬即灭
+
+你以前总是会想那些从高楼坠落的人，脑中会闪过什么念头
+
+现在你知道了，要看情况而定
+
+自杀的人或许会困惑于自己选择跳楼的缘由；命案受害者仍会苦苦哀求；而意外坠楼者，则会是满腹的惊心与不可置信。
+
+罗德里赫有些疲惫地笑了一下，低头看着天台下方纵横交错的街道
+
+你推了一把
+
+# 可可
+
+@bg:flat-night @warm @grain @bgm-noir
+
+你看着亚瑟试探着重复着几个简单的和弦
+
+亚瑟：这首你应该听过
+
+然后他慢慢唱了起来，断断续续，声音干巴巴的还带着点鼻音
+
+@cg:file:cg-arthur-apartment-guitar.webp
+@bgm-file:creep.m4a
+
+When you were here before, couldn't look you in the eye...
+
+You're just like an angel, your skin makes me cry...
+
+你没有说话，只是轻轻地看着他，指尖敲击着杯壁，仿佛在校准时间。
+
+I wish I was special, you're so fuckin' special...
+
+But I'm a creep, I'm a weirdo...
+
+@bgm-noir
+
+他停下来，歪着头看了你一眼，像是挑衅
+
+亚瑟：这是什么表情
+
+他的手指慢慢地划过琴弦
+
+亚瑟：我说过了，我不会弹
+
+弗朗西斯：挺适合你的，这首歌
+
+你轻轻把杯子推过去，看着对方仰头喝了一口，似乎没察觉到任何异样
+
+@bgm-file:The Long Goodbye.m4a
+@cg:file:cg-cocoa.webp
+
+亚瑟：你知道我为什么喜欢喝苦的吗？
+
+你看着他，指尖缓慢摩挲着自己的杯沿
+
+弗朗西斯：你觉得这样很酷？
+
+亚瑟：因为苦味曾经是贵族才能消费的奢侈品
+
+亚瑟：可可、红茶、咖啡，这些苦东西哪一样不是高高在上的玩意儿
+
+亚瑟：所以我每一次喝这些东西都觉得这些大人物几百年的力量正被我吞入体内。
+
+你看着他喝光了那杯可可
+
+弗朗西斯：这些东西，就算在那个贵族独享的年代，你也有本事弄到手
+
+亚瑟：当然
+
+亚瑟：我可以砍了贵族的头，发动革命，自己爬上去喝。
+
+他眼神里藏着毫不掩饰的挑衅。
+
+弗朗西斯：你真是法国人的噩梦
+
+亚瑟：那太好了
+
+他抱着吉他，脑袋懒散地靠在沙发靠背上
+
+亚瑟：你可以多梦见我几次
+
+他继续拨弄着琴弦，断弦的声音时断时续。
+
+@bg:flat-night
+
+你靠回沙发，视线越过了杯子和琴弦，落在那双金绿色的眼睛里
+
+同时，你在心中数秒，觉得时间过得很慢，又庆幸它足够慢
+
+亚瑟的声音越来越低，歌词越来越含糊，最后，他把头埋进了吉他和沙发之间，手指还搭在琴弦上
+
+@cg:file:cg-sleep.webp
+
+他的胸口还在缓慢起伏，呼吸浅得几乎听不见
+
+你没有立刻起身，甚至没有第一时间确认心跳
+
+你只是坐在那里，慢慢地数着时间
+
+十五分钟，大概刚刚好
+
+你起身拿起那只玻璃瓶，扣上软木塞
+
+瓶中的白色粉末还剩下一半
+
+# 醒来
+
+@!pov-arthur
+@bg:bedroom-pov @grain
+@bgm-file:The Executioner's Gait.m4a
+
+你醒来时头痛欲裂
+
+你觉得胸口发闷，胃疼得像在灼烧
+
+窗外雨势未歇，天色晦暗，透不出一道光
+
+屋子里弥漫着旧木地板被雨水浸透的气息，这味道让你的胃一阵抽搐
+
+然而，当你连滚带爬地摔下床后，却发现除了体内一阵翻涌，再无任何东西可吐
+
+有那么一瞬间，你以为自己要死掉了
+
+但你还活着，心跳得很快，五脏六腑都在打颤，脑子像被烧化
+
+但你确实，活着
+
+“只要一口，”夜店里的药贩子会说，“一口就能让你上天堂。”看到你将信将疑地接过那个小盒子时还会补充一句，“注射的话效果更好。
+
+如果提高浓度呢？当你这么问的时候对方轻佻的神情会顿时凝重下来，“那你就真的要上天堂啦，小子，别拿你的命开玩笑，因为我一点也不想因为你去蹲大牢。”
+
+你咽下去的绝对就是那个味道。但问题在于，你为什么活着？
+
+你重新坐回床上，揉着太阳穴，同时警惕地四下张望
+
+尽管周围空无一人，但那种被监视的感觉却并未消退，仿佛墙壁的缝隙中隐藏着一双眼睛
+
+即使如此，你也不必待在这里，对吧？
+
+任何时候，只要你想，都可以逃离这里
+
+但你又能上哪儿去？
+
+@branch
+
+这种不安的感觉渗透到了他的血液中，与那些毒素共存
+
+你能听到浴室中传来的细小水声，那声音细密地挠动着你的神经
+
+而卧室的门打开一道缝，像是一种隐秘的邀请。
+
+去他妈的
+
+换做谁都该第一时间跑掉，为自己苟且的余生放声庆祝，但你就是不一样
+
+你的脚下踉跄一下，真糟糕，你根本不相信自己的身体能撑过去，但同时你也不愿让那种“差点被干掉”的感觉爬上脸
+
+至少在你百分之百确认之前——都不会承认
+
+你直接推开了浴室的门
+
+# 浴室
+
+@bg:night-bathroom @warm @grain
+@bgm-file:The Long Goodbye.m4a
+
+热雾弥漫，水珠顺着弗朗西斯的金发滑落，打湿了他光裸的肩膀
+
+听到脚步声后，他没有关掉水，只是慢条斯理地拿过浴巾擦着头发，仿佛早已预料到你的出现
+
+亚瑟：我以为你已经走了呢
+
+亚瑟：我睡得不太好，你可能要为此负责。
+
+他低下头，像是大型猫科动物一样甩掉头发上的水
+
+弗朗西斯：你说什么？
+
+你一步步靠近，赤脚踩在冰冷的瓷砖上，身上的睡衣湿漉漉地贴在皮肤上
+
+你按住弗朗西斯擦头发的动作，凑得极近，声音低到像是害怕被自己听见
+
+亚瑟：我说——你昨晚差点让我死掉。
+
+弗朗西斯的动作短暂地停顿了半秒
+
+弗朗西斯：差点？
+
+你轻轻舔了舔下唇
+
+亚瑟：你洗澡是因为没有犯罪现场要处理，还是洗干净准备办事啊？
+
+你能感觉到内脏的钝痛，但这没能阻止你主动贴近，湿冷的衣服碰上对方还带着水汽的皮肤
+
+你的嘴唇轻轻擦过弗朗西斯的下颌。
+
+@cg:file:cg-shower-face.webp
+@bgm-file:After-hours Lounge.m4a
+
+你明明知道自己现在就可以离开，但你没有走
+
+你甚至更想留下来
+
+亚瑟：你甚至帮我换了衣服，很会照顾人嘛
+
+弗朗西斯没有回应，但也没推开你
+
+他的手搭在你腰间，在你话音落下后慢慢收紧
+
+花洒中的水落在你们身上，像是一场旷世持久的大雨
+
+亚瑟：你真不该这么对我【耳语】
+
+亚瑟：昨天晚上我很开心，真的，我从来没有这么开心过【耳语】
+
+有那么几秒钟，你们似乎都在等着对方先动作
+
+最终你扯开湿透的衣服，猛地攀上弗朗西斯的脖颈
+
+几乎不能算作一个吻，而更像是撕扯，仿佛你非要用仅存的一点攻击性来确信自己还活着
+
+接着你把对方抵到墙边，带着一种自暴自弃的张扬
+
+亚瑟：你该让我在那一刻就死掉，弗朗【耳语】
+
+你听到他轻笑一声
+
+弗朗西斯：这倒还真是你会做出来的选择【耳语】
+
+@bg:night-bathroom
+
+你们在浴室的地板上接吻、撕扯、喘息，但彼此都知道这只是另一种形式的试探、挑衅和哀求
+
+衣服没有脱干净，裤子只拽到了大腿
+
+你跨坐在弗朗西斯身上，咬着嘴唇压抑着自己的声音，就好像这还能保留他仅剩的那么一点尊严一样
+
+到底还有什么尊严可言？
+
+当你张开腿迎合着对方的动作那一刻，你就什么也不剩了。
+
+不过你还——活着。至少在现在，至少在此刻
+
+# 清晨
+
+@bg:flat-morning @warm @grain @bgm-noir
+
+你醒来时像个被丢上岸的溺水者
+
+身体冰凉，呼吸困难，躺在地板上，脑后垫着枕头
+
+你身上的衬衫是干的，像是弗朗西斯的，有点长，扣子随便扣上几颗，脖颈处露出了一点点昨晚的咬痕
+
+你站起身，走到餐桌前坐下，目光追随着正在做早餐的弗朗西斯，后者正将煎蛋盛进盘子中
+
+亚瑟：我还可以继续住在这里吧？
+
+你的声音又轻又虚
+
+弗朗西斯：当然
+
+他将煎蛋摆在你面前，三分熟，蛋黄像是热气腾腾的太阳
+
+弗朗西斯：你为什么这么问？
+
+你低着头，切开蛋黄，让阳光流淌过刀背，然后迫不及待地送进口中
+
+没有苦味，一切如旧
+
+亚瑟：因为我贱啊
+
+# 疗养院
+
+@!pov-francis
+@bg:sanatorium-lobby @cold @grain @bgm-noir
+
+家族禁止你去疗养院探望你的母亲
+
+更确切地说，除了她的兄弟们，他们禁止任何人探望她
+
+不过，你很怀疑母亲是否还愿意见到自己
+
+影子基金的那件事让她发了最严重的一次病：她开始莫名其妙地尖叫，不停地哭泣，直至家人不得不将她送去疗养院。
+
+那之后，你经常送去鲜花和果篮，舅舅们也会定期打电话，这像是一种约定俗成的仪式，用以确认——这段时间你是否仍旧安全。
+
+但最近这段时间他们不再打电话了，这不是一个好兆头。
+
+于是你决定无视家族禁令，去探望玛丽安娜.波诺弗瓦。
+
+你带上了鲜花、水果、巧克力和蛋糕，怀揣着深重的情意与刻骨的恐惧，走进了尼斯的疗养院大厅
+
+门口有两名门卫，其中一名将你引至前台
+
+你说明来意，对方声称玛丽安娜正在进行一个小疗程，需要等待半小时。
+
+你坐在接待区的等待室中，那里摆放着桌子和柔软的扶手椅。
+
+你拿起一份报纸，阅读时看到一篇关于伊万.布拉金斯基的文章
+
+@cg:file:cg-newspaper.webp
+
+《来自前苏联的英雄探员》
+
+文章详细描述了他的成就，其中一则是他找到了失踪德国工程师基尔伯特.贝什米特的尸体。
+
+警方在调查了基尔伯特的医疗记录后，将死因定为自杀。
+
+伊万在采访中说：“他不堪病痛之苦，所以选择自我了断。但我们没有找到凶器，因此不排除其他可能。”
+
+文章的结语里写道，要是伊万.布拉金斯基这样的警察再多一些的话，街头犯罪就能得到控制。
+
+一名护士拍了拍他的肩
+
+护士：我带你上去
+
+@bg:sanatorium-room
+@bgm-file:Vast Longing.m4a
+
+玛丽安娜.波诺弗瓦穿着一身白衣，头发散乱，看上去比你印象中更憔悴
+
+当她看到你时，一下子冲过来，泪流满面地抱住了你
+
+你将巧克力和鲜花递给她
+
+@cg:file:cg-marianne-cry.webp
+
+玛丽安娜：我还以为再也见不到你了呢，我以为...
+
+你能猜到她想说什么
+
+弗朗西斯：但是我来了
+
+你把她带回沙发，跪坐在沙发边
+
+弗朗西斯：我很担心你
+
+她抚摸着你的头发
+
+玛丽安娜：没有人拦得住我们的孩子，即使我父亲派出他所有的儿子和手下也无济于事...
+
+她的声音戛然而止
+
+玛丽安娜的眼神越过你的肩膀，凝固在某个可怕的点上
+
+你无需回头便知危险已至
+
+@bgm-noir
+@bg:sanatorium-room
+
+你能感受到那种熟悉的寒意从脊椎爬上头皮，那是只有在面对家族真正的权力时才会有的恐惧。
+
+弗朗西斯：真巧啊，在这里看到你们探望她
+
+N.波诺弗瓦：我们不是来探望的，你也不该来，你知道规矩的
+
+你需要小心措辞
+
+弗朗西斯：我只是被吓到了
+
+你回过头，看着护士上前安抚玛丽安娜，并为她注射了镇定剂
+
+弗朗西斯：我很久没收到她的消息
+
+你听到舅舅不易察觉地叹了口气
+
+N.波诺弗瓦：这说明你越界了。
+
+# 霍金德
+
+@bg:flat-night @warm @grain @bgm-noir
+
+回到公寓后你看到亚瑟躺在沙发上看报纸
+
+茶几上堆满了速食和吐司片的包装袋
+
+@cg:file:cg-arthur-smoking.webp
+@bgm-file:The Sarabande of Shadows.m4a
+
+一根烟在他的嘴角忽明忽暗，燃尽的烟灰落在脸上，被他满不在乎地抹掉
+
+亚瑟：我以为你不会再回来了
+
+弗朗西斯：你为什么会这么想？
+
+亚瑟：直觉
+
+他把烟碾灭
+
+亚瑟：不辞而别的场景太多了。就像霍金德.康纳德
+
+亚瑟：在学校时教授还对我们讲解过他的案例——那位荷兰银行家，在赚钱方面简直是个天才
+
+亚瑟：圣诞节前一周他离开家，自此再未回来。之后他的基金被瓦解瓜分，但无人能再重现他昔日的光辉
+
+你捡起那张报纸，看到伊万的报道在第四版。
+
+那篇文章旁边有个铅笔记号，基尔伯特的名字下面画了一道横线
+
+你放下报纸，发现亚瑟正盯着你看。
+
+弗朗西斯：想说什么
+
+你看着亚瑟的手指轻轻敲着沙发的边缘
+
+亚瑟：你还挺忙的嘛，之前是鹿特丹，这次是尼斯，下一次准备去哪？
+
+弗朗西斯：我以为你会关心点别的。
+
+敲打的动作停下了。
+
+亚瑟：比如说？
+
+你没有回应，走进厨房开始煮咖啡，亚瑟跟了过去，靠在门框上。
+
+@bg:cocoa-kitchen
+
+亚瑟：你认识霍金德，对吧？
+
+@branch
+
+你不打算否认
+
+亚瑟：那时候你多大？
+
+弗朗西斯：19岁
+
+亚瑟：他呢
+
+弗朗西斯：24
+
+他似乎没有追问下去的意思。
+
+弗朗西斯：他喜欢我
+
+亚瑟：你呢
+
+弗朗西斯：我让他觉得我也喜欢他
+
+厨房里安静了几秒，然后亚瑟慢慢走过去，从后面抱住他，把头搁在他背上。
+
+@cg:file:cg-coffee-hug.webp
+@bgm-file:Francis.m4a
+
+亚瑟：真恶心
+
+他的语气却没有半点厌恶
+
+弗朗西斯：工作就是这样
+
+你将咖啡搅了搅
+
+弗朗西斯：那是我的第一个任务。
+
+弗朗西斯：霍金德...他总是很聪明，但没聪明到留给自己一条活路——他的生意牵扯到了太多的利益，甚至包括欧洲杯的比分
+
+弗朗西斯：当然，他值得出现在教科书上，他是个传奇。
+
+你顿了一下，开始回忆那时的情景
+
+弗朗西斯：家族让我去摆平他。摆平的方式，当然是指让他从这个世界上消失。
+
+弗朗西斯：不能暴尸街头，而是消失——彻底消失，他出局，但他的影响力必须还在，否则我们会被其他家族盯上，而这有悖他们的观念。
+
+亚瑟：你的观念呢？
+
+弗朗西斯：我不太在乎事情是否合法，或许这也是他们选择我去做这件事的原因
+
+弗朗西斯：接近他并不难，况且我在他身上用尽了一个大学生所能想到的所有温柔和耐心，他应该认为我是这个世界上唯一不和他谈论金钱的人
+
+弗朗西斯：他们这些生意人就是这样，脑子里想的都是利益，却又要求别人至真至纯。
+
+@cg:file:cg-hogden-cruise.webp
+@bgm-file:The Executioner's Gait.m4a
+
+弗朗西斯：圣诞节前一周，我邀请他去搭乘加莱出发的游轮
+
+弗朗西斯：在此之前我已经在他的房间注入了少量的有毒气体，无色无味，就像波吉亚的毒药。
+
+亚瑟：你怎么处理尸体？
+
+弗朗西斯：鲨鱼笼，沉进海里，打开笼门。天亮前就只剩骨架，和铁笼一起长眠海底
+
+亚瑟：你的家人，他们对这个结果满意吗？
+
+弗朗西斯：可能吧，他们给了我股权
+
+而那之后玛丽安娜就彻底疯了。
+
+@bgm-noir
+@cg:file:cg-coffee-hug.webp
+
+亚瑟在他背后低低地笑了一声，像是下一秒就会咬住他的肩膀。
+
+亚瑟：我在想一件事，你会不会也在骗我？
+
+你站直了身体
+
+弗朗西斯：你希望这样？
+
+你感觉到对方抱得更紧了，那头乱糟糟的头发低下来蹭了蹭自己。
+
+亚瑟：或许吧
+
+
+# 余烬
+
+@bg:bedroom-pov @bgm-noir
+@!pov-arthur
+你将那些剪报排列在地板上。
+事故、自杀、意外身亡……这些词语在你眼前飞舞着，每一个字母都仿佛融化成液态的水滴，滴入一杯热可可中，随即变作抽象的罗夏墨迹，扭曲成衔尾之蛇
+@cg:file:cg-francis-reading.webp
+最终，幻化成弗朗西斯那张漂亮的脸
+他漫不经心地拨开头发，露出眼睛。
+那一刻，你又一次想起小时候被推进警车的那个男人。
+@cg:file:cg-arsonist.webp
+记忆中，你曾见过那人几次，却从未记住他的脸
+直到那个夜晚，你再也无法忘怀。
+@bg:bedroom-pov
+就这样，你把家里能用来杀人的东西全都藏起来。
+厨房的菜刀被他丢进垃圾袋，趁弗朗西斯不在的时候扔到了公寓外的垃圾桶
+酒瓶被砸碎，绳子藏进洗衣机后面的夹缝，连平底锅都拆了手柄，装作不经意地放进了阳台的废品堆里。
+你甚至小心翼翼地把弗朗西斯藏枪的抽屉拆了一遍，钥匙藏在自己床垫底下
+每一次做这种事时你都能感觉到一种短暂的胜利
+你与那些肮脏的小秘密周旋，直到和它们融为一体。
+在那之后你做出了一个更加大胆的决定：你去了波诺弗瓦的赌场。
+@bg:casino
+@bgm-file:Fuego y Ritmo.m4a
+你没走进过那座建筑，因为一直以来你都将其归入另一个世界，一个曾经与你井水不犯河水的世界。
+虽然没有风，但赌场前的旗帜在高高飘扬，金光闪闪，像是一座海市蜃楼。
+你慢慢穿过桥牌和轮盘的场地、百家乐的牌池，还有一张张的骰桌。
+几乎没有几个人注意到你，因为你没有明确目标，只是晃晃悠悠地在赌桌间游走，像是在等待某种命运的牵引。
+终于，你停在了一张二十一点的桌前。
+荷官投来一个职业的微笑，于是你随手换了筹码坐下。
+@cg:file:cg-arthur-blackjack.webp
+你开始算牌。
+荷官发牌时，你刻意用余光扫过对方递牌的节奏、洗牌的手势，以及发牌时下意识的目光停留。
+桌上的游客越来越多
+有人喝醉，有人胡乱下注，你却慢慢找到了自己的节奏。
+你有条不紊地记牌，默算，下注越来越大。
+最后你索性将赢来的筹码随手堆在一边，继续一把一把地压上去。
+几个荷官交换了眼神，正在窃窃私语，随后其中两人走向了值班经理办公室。
+好极了
+当筹码堆积如山时，你终于站起身。
+你点燃一根烟，慢慢环视着周围那些紧张的面孔
+然后，你把所有的筹码都推到了桌子中央
+亚瑟：给家族的，顺便提醒他们，这批荷官该换了。我用了整整半小时他们才发现我在算牌，这效率实在是...
+你停顿了一下，寻找合适的词汇
+亚瑟：令人失望。
+然后你转身离开
+@bgm-noir
+@bg:flat-night
+你回了公寓，为什么不呢？
+你知道弗朗西斯在等你，你也知道他在等你解释
+有什么好解释的呢？
+弗朗西斯：你为什么去那里
+亚瑟：......
+你慢慢点燃一根烟，你的手竟然没有发抖，这让你有些意外。
+面对一个可能随时要杀死你的人，你竟然感到如此平静。
+@cg:file:cg-arthur-confront.webp
+@bgm-file:Strike (Main Title).m4a
+弗朗西斯：.....
+弗朗西斯：你到底想干什么？
+亚瑟：做我擅长的事
+亚瑟：和你一样
+你转过身看着他
+你不想再装腔作势，管他的，反正结果都是一样
+亚瑟：你杀人，没人过问。连尸体都能妥善处理。我算个牌，难道就该被处决？
+亚瑟：别恶心我了，弗朗，我不是你家族的人，也没必要遵守他们的狗屁规则。
+你不应该说这些的，但是你控制不住。
+你甚至能感觉到自己的身体在肾上腺素的作用下微微颤抖，花了点时间才平复下来。
+弗朗西斯没有立即回应，但是你能感觉到那双眼睛所透露出的危险
+你不由得暗自庆幸那些刀具已被你处理掉了
+接着，恐惧将你推向了更肆无忌惮的边缘。
+亚瑟：你的家族让你摆平霍金德，你照做了
+亚瑟：但其他人呢？佩德罗.卡里埃多——溺亡；罗德里赫.埃德尔斯坦——坠楼...
+你停顿了一下，看着弗朗西斯握住水杯的手指微微收紧
+@cg:file:cg-throat-grip.webp
+亚瑟：而你，每一次都在他们最后出现的地方
+你的声音变高了
+亚瑟：这些人都和你有关系，对吧？他们的死法还真是...千奇百怪
+亚瑟：你的家族应该不会忌惮一个初露头角的外交官，或是一个过气的钢琴师吧？
+弗朗西斯：亚瑟
+亚瑟：还有那个德国人，基尔伯特...
+弗朗西斯：闭嘴
+亚瑟：基尔伯特.贝什米特。警方查出来了死亡时间，碰巧就是...
+空气突然变得稀薄。你看到弗朗西斯向你走来，每一步都像倒计时。
+但恐惧反而让他变得更加疯狂。
+亚瑟：所以这就是你的模式，对吧？
+亚瑟：先是接近那些人，然后...啪！又一个意外死亡。你的家族以为你是在为他们工作，实际上你只是在满足自己的...
+弗朗西斯的手突然扣住了你的喉咙。
+弗朗西斯：我说了，闭嘴
+你能看到对方眼中的杀意，但你停不下来
+亚瑟：那你为什么不杀了我啊，国王陛下？
+亚瑟：是因为我讲的故事够精彩吗？还是因为你开始在乎了？
+@bg:flat-night.webp】【
+@bgm-file:The Executioner's Gait.m4a
+拳头重重地砸在你脸上，你抹掉嘴角的血，感觉一边的脸颊已经肿起来了
+亚瑟：我猜对了，是不是？
+二拳击中了你的肋骨，疼痛让你弯下腰，但你依然不肯住口
+亚瑟：你会像对待他们一样对待我吗？毒气？子弹？还是推下楼？
+你看到他的表情，突然意识到什么
+亚瑟：啊，不对...
+亚瑟：你已经试过了，对吧？
+亚瑟：但你失败了。
+你看到他的脸上露出了一个可怕的笑容
+弗朗西斯：我可以试第二次。
+你还在等什么
+@branch
+你用力推开对方，踉跄着跑向卧室
+@bg:bedroom-pov
+门把手在你手中打滑，因为手心全是汗水
+终于，你关上了门，锁芯转动的声音在寂静中显得格外响亮
+@bgm-file:Vast Longing.m4a
+你靠着门坐下，浑身颤抖，房间里很安静，安静得你能听到自己的心跳。
+你慢慢地爬上床，用衣袖擦掉脸上的血迹，努力让呼吸平稳下来。
+脸颊和嘴唇已经肿了起来，紧贴床单的那一侧身体钝痛，你不得不翻身平躺。
+这让你想到小时候在诊所的体检，家人曾一度怀疑你得了某种可怕的病
+@bg:flat-poor
+因为你太瘦了
+维多利亚.柯克兰：他还能活多久？
+维多利亚.柯克兰：这值得吗？
+医生：只是营养不良，夫人，您的孩子很安全
+医生：只要你们让他吃饱，他会长命百岁的。
+长命百岁
+@bg:bedroom-pov
+你以为自己能活过二十五岁，但谁又能事事如意呢？
+你从枕头下摸出那个小玻璃瓶，弗朗西斯之前把它遗落在厨房。
+@cg:file:cg-bottle.webp
+你找人确认了里面的东西，确定了这是一种无色无味的毒剂，不会改变任何事物或饮料的质地，其蒸发的气体也具有相同的毒性和致幻作用。
+过了一会儿，你听到外面有钥匙转动的声音
+@bg:bedroom-pov
+弗朗西斯：亚瑟？
+你蜷缩在床上假装睡着
+脚步声很轻，但你能感觉到对方在靠近
+@bgm-file:The Sarabande of Shadows.m4a
+@cg:file:cg-candle-duo.webp
+亚瑟：你要是再敢碰我，我就杀了你。
+弗朗西斯：我还好奇你为什么不把它处理掉呢，就像你处理掉菜刀和子弹一样
+你拧开瓶盖，将剩余的白色粉末全部倒在床头的小碟子里
+划燃火柴，点亮蜡烛，橘黄的火焰在昏暗中跳跃着
+亚瑟：你以为我不敢吗
+弗朗西斯：....
+@choice
+一股奇怪的甜腥味开始在房间里弥漫。
+你盯着那缕白烟慢慢升起，像是某种古老的仪式。
+蜡烛的光跳跃着，在他眼前投下忽明忽暗的阴影。
+你的手还在颤抖，但某种奇异的平静开始从胸口蔓延开来
+也许这就是死亡的感觉
+比想象中要温柔得多
+弗朗西斯：我从小就是伴随着这种味道长大的
+这个混蛋
+这个时候还要讲故事
+但你发现自己确实想听，你的手指终于松开，熄灭的火柴掉在地上，香甜的幻觉气息慢慢灌入呼吸。
+弗朗西斯：我的母亲是波诺弗瓦家族教父的女儿
+@cg:file:cg-parents.webp
+弗朗西斯：集千万宠爱于一身，任何认识她的人都会觉得她很幸运
+弗朗西斯：而她的不幸在她爱上我父亲的那一刻才开始
+弗朗西斯：我父亲是个警察。一个像布拉金斯基一样的警察，没身份，没背景，怀揣着一腔热血和将坏人绳之以法的野心
+弗朗西斯：他专门调查有组织犯罪，但讽刺的是，他花了整整六个月才意识到自己爱上的女人究竟来自什么样的家庭。
+你感觉房间开始旋转，弗朗西斯的声音变得遥远而模糊，像是从水底传来的。
+你努力保持清醒
+亚瑟：他没有离开她
+弗朗西斯：没有，他们爱的死去活来
+弗朗西斯：我的父亲试图说服母亲和他逃跑，但他也不知道这样的两个人还能上哪里去
+他的肩膀在微微颤抖，药物作用下他的瞳孔开始涣散
+弗朗西斯：家族给了我父亲一个机会，其实根本不算机会
+弗朗西斯：而另一个不幸就是，我的母亲在那时候怀孕了。
+@bg:bedroom-pov
+你想说什么，但舌头变得沉重。
+那种甜腥味让你想起了夏天腐烂的水果，想起了泛着彩虹色泽的雨后积水
+弗朗西斯像在对着看不见的幽灵倾诉。
+弗朗西斯：我三个月大的时候，他们从宴席上带走了他
+@bg:fountain
+@bgm-file:The Executioner's Gait.m4a
+弗朗西斯：没人知道发生了什么
+弗朗西斯：但我的母亲坚信，是他的父亲和兄弟一枪打穿了她丈夫的脑袋。
+弗朗西斯转过身，你看到他的眼中有仿佛有什么东西在燃烧，或者在破碎。
+那双平时总是冷静克制的蓝紫色眼眸此刻看起来像是要溢出什么来。
+三个月大。你试图重塑那个场面，一个婴儿，血，尖叫。
+你感到胃部一阵痉挛，不知道是因为毒气还是因为这个画面的冲击。
+弗朗西斯：你知道一个三个月大的婴儿面对那种场面会怎么样吗？什么都不会发生。我甚至没有哭。
+弗朗西斯：但我母亲，她从那一刻起就疯了。
+@cg:file:cg-marianna-window.webp
+你想要伸手去碰他，但手臂沉重发麻。
+你只能躺在那里，看着弗朗西斯慢慢走回床边,每一步都像是在踩在你的心脏上。
+弗朗西斯：她会抱着我，在房间里来回踱步
+弗朗西斯：她不停地说他会回来的，他会回来接我们的。有时候她会突然冲进我的房间，把我抱起来，说要带我去找他。
+弗朗西斯：终于有一天，她真的试图带我去找他——从三楼的窗户。
+你感觉自己的视线开始模糊，但你强迫自己集中注意力。
+@cg:file:cg-candle-duo.webp
+@bgm-file:Francis.m4a
+亚瑟：所以你恨他们。
+弗朗西斯：不，我曾经最大的愿望就是得到他们的认可，成为家族的一员——这就是我人生中的第二个错误。
+你想问第一个错误是什么，但话还没说出口，答案已不言而喻
+出生。第一个错误是出生。
+弗朗西斯：我怕他们，我这辈子都在怕他们。你以为我杀那些人是为了什么？为了挑衅？为了发泄？为了证明？
+他伸手抚过你的脸颊，那只手也在颤抖，体温比想象中要低。
+这个人一直在发抖，从你们第一次见面开始。
+弗朗西斯：我杀他们，是因为爱他们让我觉得自己还像个人。而当我开始觉得自己像个人的时候，我就必须把这种感觉扼杀掉。
+弗朗西斯：因为人是有弱点的，人会被利用，会被威胁，会被毁掉。
+你的呼吸变得越来越浅，你感觉自己正在一点点沉入某种温暖的黑暗中。
+弗朗西斯的脸变得模糊，但你能听出对方声音中那种近乎绝望的坦诚。
+亚瑟：那我呢？
+你艰难地说，每一个字都像是从嗓子里挤出的血
+亚瑟：为什么我活下来了？
+你看到他咬紧了下唇，像是在努力控制什么
+弗朗西斯：因为...
+血色从他的嘴唇上褪去，他在药物的作用下剧烈喘息着
+弗朗西斯：你是我的第三个错误，这让我...
+你看到他的眼中闪过一丝恐慌，像突然意识到说出了什么禁忌。
+你突然很想笑，但面部肌肉不听使唤。
+这个混蛋，这个杀手，这个怪物，竟然在跟你告白。
+于是你强撑起自己的身体，居高临下地看着对方，用尽最后的力气
+@bg:bedroom-pov
+亚瑟：这让你什么
+弗朗西斯看着他，像是一座精心建造了多年的城墙终于承受不住重量。
+弗朗西斯：这让我想要变成一个真正的人。
+@!ring
+@bgm-noir
+你感觉那声音直接刺穿了你的大脑，在毒气造成的幻觉中放大了十倍。
+弗朗西斯猛地跳起来，那种惊恐的反应让你即使在模糊的意识中也意识到事情不对劲。
+他冲到窗边打开窗户，冷风瞬间涌入房间。
+你感觉到新鲜的空气混合着雨水的气息，那种甜腥味开始被稀释。
+你的肺部贪婪地吸收着氧气，大脑稍微清醒了一些。
+弗朗西斯：什么事？
+他的声音又恢复了那种冷静，电话里传来微弱的男声，但他的脸色越来越苍白
+最后他挂断电话，看了你一眼，那眼神中有种复杂的东西——担心，恐惧，还有一丝不舍。
+弗朗西斯：是伊万.布拉金斯基。
+弗朗西斯：他们开始调查我了
+
+# 教堂
+
+@bg:church
+@!pov-francis
+废弃的圣安德鲁教堂在夜雨中显得格外阴森，破碎的彩色玻璃在闪电的照耀下投下诡异的光影。
+你推开嘎吱作响的木门，脚步声在空旷的大厅中回响着。
+祭坛前，伊万的身影在烛光中若隐若现
+@cg:file:cg-ivan-church.webp
+@bgm-file:Evan.m4a
+他没穿警服，只穿了一件浅色的大衣，看起来像是个在这堆废墟中潜伏已久的鬼魂
+伊万：你脸色不太好
+弗朗西斯：这段开场白你上次用过了
+你停在离他三米远的地方，习惯性地保持着安全距离。
+你能闻到空气中潮湿霉腐的味道，混合着蜡烛燃烧时散发的蜡油气息。
+弗朗西斯：你想问我基尔伯特.贝什米特的事情？
+伊万：我们在湖边发现了一些新的证据
+伊万：那个下午有人目击到你们在一起，而弹道报告和你的枪完全吻合。
+伊万：当然，这不是什么秘密，但是...
+弗朗西斯：家族准备放弃我了，对吧？
+弗朗西斯：别装了，伊万。你以为我是白痴吗？
+伊万沉默了几秒，然后缓缓开口
+伊万：他们担心的并不是你杀了贝什米特，他们担心的是...
+你能感觉到血管中的血液开始变冷。
+弗朗西斯：我没有杀掉亚瑟.柯克兰
+伊万：家族担心你有了弱点。你的父亲就是因为这个而死的。而现在你...
+现在你重蹈覆辙。
+@bg:church
+你想起了父亲的脸，那张他从未真正见过、只能从母亲的疯言疯语中拼凑出来的脸。
+伊万：他们也给了你一个机会。
+波诺弗瓦给的机会
+你看着伊万那双淡紫色的眼睛，思考着他是否明白这个机会意味着什么。
+突然，一个荒谬的想法浮现在你脑海中。
+弗朗西斯：不过我很好奇，伊万。如果我真的杀了亚瑟.柯克兰，你会很乐意填补那个空缺，对吧？
+伊万的脸瞬间变得苍白，就像被人打了一拳。
+伊万：你...你在说什么？
+弗朗西斯：别装了
+弗朗西斯：从第一次见面开始，你的目光就不对劲。
+弗朗西斯：餐厅里的糖果，关切的询问...你以为我杀了朋友之后会感激你的安慰，然后感动得以身相许？
+伊万：我没有——
+弗朗西斯：是吗？
+你们的距离越来越近，你几乎可以看清伊万的瞳孔在骤然收缩
+弗朗西斯：你以为自己很聪明，以为可以趁虚而入。但你忘了一件事——我才是猎手，而你...
+伊万：弗朗西斯，我——
+他撞上了祭坛的冰冷石料。
+弗朗西斯：你想说什么？说你是为了工作？为了正义？省省吧
+弗朗西斯：如你所愿，事情确实变得复杂了。
+伊万：我做这些...是因为我在乎你！从第一次见到你开始，我就...
+@!gunshot
+@bgm-noir
+子弹精准地穿透胸膛，鲜血瞬间染红浅色大衣。
+在烛光的映照下，那摊血迹格外的刺眼。
+伊万不可置信地低头看着胸前的洞口，直到倒下的那一刻，脸上都保持着那种震惊的表情。
+而你猛地转身，看到了阴影中走出的身影
+@cg:file:cg-arthur-gun.webp
+@bgm-file:End.m4a
+亚瑟手里握着你的枪，正慢慢地把消音器拧下来
+他看起来很虚弱，但手没有抖
+亚瑟：我跟着你来的。
+他的声音很轻，但在空旷的教堂中清晰可闻，他看了一眼倒在血泊中的男人
+亚瑟：看起来我这个守法公民来得正是时候
+你看着他，这个本该因为吸入毒气而昏迷的人，此刻却站在这里，刚刚杀了一个警察
+弗朗西斯：你为什么...
+亚瑟：因为我不想让你一个人面对这些
+他把枪还给你
+亚瑟：而且，我觉得我们确实需要谈谈
+教堂中重新陷入了寂静，只有雨水敲打屋顶的声音。
+伊万的血慢慢扩散在古老的石地板上
+你接过枪，感觉到金属还带着亚瑟手掌的温度
+弗朗西斯：谈什么
+亚瑟：谈我们的去向，就像当年你的父母那样。
+亚瑟：因为现在，我们真的走投无路了。
+
+# 长椅
+
+@bg:church
+@bgm-file:Francis.m4a
+@!pov-arthur
+处理一具尸体比你想象中要麻烦得多。
+你们花了将近一个晚上才把伊万的血迹清理干净
+所幸雨水从破损的屋顶渗进来，提供了一些便利
+然而，石制地板上的血渍依然顽固，像是要永远留在那里。你用从祭坛上找到的破布反复擦拭着，动作渐渐变得机械而专注，试图以此转移注意力。
+弗朗西斯负责处理尸体本身，他动作熟练得让你感到一种奇怪的安慰感——至少你们中的一个人知道该怎么做
+伊万被包裹在教堂后院找到的破旧地毯中，然后被拖到了地下室的一个废弃储藏室里
+弗朗西斯：临时的，等雨停了我们再想办法。
+你点点头，虽然怀疑你们是否还有那个时间
+你的手上沾着血，在昏暗的烛光下看起来黑乎乎的，像是沾了墨汁。
+你想起小时候第一次用蘸水笔写字，弄得满手都是，母亲看到后说他天生就不是做正经事的料。
+看起来她说对了。
+你们最终坐在教堂前排的长椅上，面对着破损的十字架。
+@cg:file:cg-church-pew.webp
+你感觉到木质座椅的冰冷透过衣服渗进皮肤，那种寒意让你想起了很多年前的冬天。
+雨还在下，但声音变得轻柔了一些，像是某种催眠曲。
+亚瑟：我一直很羡慕那些生在大家族中的人。
+弗朗西斯侧过头，烛光在他眼中投下跳跃的影子。
+亚瑟：小时候我总是坐在窗边，看着街对面那户人家
+亚瑟：他们每天晚上都会一起吃晚饭，父亲、母亲、两个孩子。
+亚瑟：餐厅的灯总是很亮，我能看到他们在笑，在说话
+你停顿了一下，回忆着那些遥远的画面。
+亚瑟：后来房子被卖掉了，我搬出来的那天，什么都没带走
+亚瑟：就像我从来没有在那里生活过一样。
+你想起那种感觉，站在空荡荡的房间里，看着自己生活了十几年的地方变成一个陌生的空间。
+那一刻你意识到，你从来就没有真正拥有过一个家。
+弗朗西斯：你想念那里吗？那家人，那两个孩子？
+亚瑟：我想念那种可能性。
+亚瑟：想念本来应该在那里发生但从未发生的一切，本来应该有的温暖，本来应该有的关怀，本来应该有的...归属感。
+你想起了英伦三岛，那片漂浮在大西洋上的孤独土地。
+总是被海水包围，总是在远眺大陆，总是在渴望着什么，但永远无法真正拥有。
+亚瑟：也许这就是为什么我一直在寻找。
+亚瑟：寻找一种让我觉得自己真正属于某处的感觉
+你们坐在沉默中，听着雨水敲打屋顶的声音。
+你感觉到一种奇怪的平静，就像漂泊了很久的船终于找到了港湾。
+你知道这种平静不会持续太久，但至少在此刻，你们是安全的。
+亚瑟：你那些可爱的家人，他们不会放过我们的，对吧？
+弗朗西斯：我知道
+亚瑟：我们可以跑，抛下一切，我们可以做得比你父母更彻底——或者...
+停顿间，你感觉到肾上腺素开始在血管中流淌，那种熟悉的冲动回来了——那种让他在牌桌上押上全部筹码的冲动。
+亚瑟：或者我们可以干一票大的
+弗朗西斯转过身注视着他，他第一次在那双眼中看到求助的神情。
+亚瑟：我们不走
+亚瑟：那座赌场，波诺弗瓦家族的心脏，合法生意最主要的收入来源。
+亚瑟：我们把它炸掉。
+@bg:church
+你勾起嘴角，想起多年前那个被塞进警车的男人
+现在你终于明白了那个笑容的含义——那不是绝望，或是疯狂，而是一种更纯粹的东西。
+自由。
+毁灭一切后的终极自由。
+@bgm-noir
+
+# 最后一夜
+
+@bg:casino
+@!pov-francis
+@!pov-arthur
+赌场的中控室原本是一间贵宾厅，天花板上的水晶灯还残留着过往的烟味和粉尘。
+弗朗西斯把最后一根引线接进控制器时，亚瑟靠在皮质沙发上喘着气，腿还张着，眼角泛红，像是刚刚哭过。
+亚瑟：如果最后一夜太过难忘，你会想要重来一次吗？
+弗朗西斯头也没回，电线缠绕在他的指尖，因不动声色的用力而绷紧。
+弗朗西斯：那不就是我一直容忍你的原因？这就是此刻的意义。
+亚瑟：意义个屁。所有人这辈子都在追求死后的意义，而事实上死了就是死了。
+弗朗西斯想起了想起了那些他亲手送走的人，他们死去的时候都在寻找意义。
+但亚瑟说得对——死亡就是虚无，就是结束。没有意义，没有救赎，什么都没有。
+弗朗西斯：我们整晚都会在一起，我不会让你在黑暗中死去的。
+亚瑟：你是认真的吗
+他声音低了一点，颤了一下
+亚瑟：我们真要这么死吗？
+弗朗西斯看着他，那双金绿色的眼睛里第一次露出了真正的恐惧。
+这让他想起了自己第一次杀人时的感觉——那种意识到生命可以如此轻易消失的震撼。
+弗朗西斯：你想反悔？现在还不晚。
+亚瑟笑了一下
+@bgm-file:The Long Goodbye.m4a
+亚瑟：怎么可能呢？我腿软到站不起来了。
+他怕自己一说话就哭出声，他花了一段时间把“我还不想死”这句话吞下去。
+他想起了那些孤独的夜晚，想起了无家可归的感觉，想起了自己一直在寻找的归属感。
+而现在，他终于找到了，却要失去了。
+亚瑟：别搞砸了，我不想在这破地方死得难看。
+弗朗西斯走过来，把烟头在他脚边的地板上碾灭。
+弗朗西斯：你死在哪都不会难看。
+@cg:file:cg-last-night.webp
+空气安静了很久，只有定时器滴答声。
+亚瑟：你花光自己的余生，制定了一个又一个将我骗到手杀掉的计划，然后在第二天早上半途而废，独自离开，留下我思考自己为什么会被骗。
+出于某种原因，这句话让弗朗西斯笑了。
+他俯下身，亚瑟的腿立刻缠了上来，吊灯的光颤了一下，他们开始拥吻。
+这个吻尝起来像是告别，像是所有未说出口的话语。
+弗朗西斯想起了第一次见到亚瑟的夜晚，那个坐在巷子里抽烟的身影，那双在黑暗中闪闪发光的眼睛。
+亚瑟：你知道我什么时候最爱你吗？
+弗朗西斯等着他继续说。
+亚瑟：在你会因为我笑的时候。
+亚瑟：不是普通的笑，那种是忍不住的。我说的是微笑，你懂吗？微笑必须要有意识才能做到。
+他突然收紧手臂抱住对方，就像溺水的人抱住一根浮木。
+亚瑟：真该死，当我说要炸掉这里的时候，你对着我笑了
+亚瑟：然后我就在想，为了这一刻死掉也不赖。
+弗朗西斯没回答，只是用下巴蹭了蹭他发顶
+弗朗西斯：闭上眼
+亚瑟闭了眼，但还在笑，他喜欢这种感觉，喜欢到足以让他丢下自己的大学徽章和黑色筹码，走进了那间屋子
+尽管弗朗西斯一直对此含糊其辞，但这并不重要。
+重要的是，他们有了属于自己的地方。
+亚瑟睁开眼，他转过头看着镜子，镜子里映出了灯光中的两个人。
+弗朗西斯跪坐在沙发上，把他的腿搭在自己肩上，就像那个夜晚一样。
+他从弗朗西斯的口袋里拿出最后一根烟，叼在嘴里，弗朗西斯拿出打火机把烟点燃。
+火光闪烁的瞬间，亚瑟想起了第一次在弗朗西斯家里过夜的晚上，弗朗西斯给他冲了热可可，苦中带甜，就像他们之间的关系。
+然后他抱起那把吉他，唱起了《Creep》。
+那时的弗朗西斯看着他，他只想溺死在那双眼睛里。
+而弗朗西斯想起的是那之后发生的事情
+他们如何从沙发移到床上，如何在黑暗中摸索着彼此的身体，如何在做爱时感受到一种他从未体验过的完整感。
+那是他第一次不是为了任务，不是为了欺骗，只是因为想要。
+他深深地吸了一口，吸到头昏脑胀，恐惧随着吐出的烟雾渐渐消散。
+他突然有点生自己的气，一切似乎从来没有改变
+他还是那个麻烦缠身的人，唯一的区别就是他泡上了另一个麻烦缠身的人。
+他希望能和那个人共度一生，而对方则只想和他共度一夜。
+但也许一夜就够了。
+@!clock
+亚瑟：你爱我吗
+弗朗西斯平静地点头，就像承认一个简单的事实。
+亚瑟：你恨我吗
+弗朗西斯：比爱还多。
+亚瑟：现在会少一点吗
+亚瑟开始轻轻地颤抖起来，于是弗朗西斯把他抱得更紧。
+他看着那双金绿色的眼睛和那副玩世不恭的笑容，他喜欢自己看到的，喜欢他强撑着的样子，喜欢他的紧张
+喜欢他的一切。
+弗朗西斯：少了一点吧。
+@!explosion
+@!white
+@bgm-noir
+世界在一片白光中消失了，就像从来没有存在过一样。
+
+# 尾声
+
+@bg:street-morning
+人们称那是人类史上最辉煌的一年，甚至有人夸口在洛杉矶街头看到了上帝的身影。
+德国人在柏林墙倒塌后度过了第一个完整的春天；英格兰队在友谊赛中取得胜利，欢呼声在每一个小酒吧回荡；东欧市场被西方接管；广告牌上的画报女郎换成了戴着细框眼镜的程序员
+曙光逐渐晕染了全球的地图。
+1994年冬，一座老旧赌场在爆炸中化为焦土，伤亡惨重。
+警方称起火原因是电线短路，或是烟灰缸倾倒造成的失火。
+也有人说那是某个黑手党家族自我清洗的最后火花。
+东区的报纸为此刊登了三天讣告，第四天开始登出圣诞折扣的广告。
+伦敦再次陷入细雨和沉默中，报纸仍湿，香烟仍贵，甜品上的奶油仍会很快塌陷。
+街头巷尾弥漫着热巧克力与汽油的味道，甜蜜粘腻到像是要将这一刻彻底封存。
+几个月后，赌场原址竖起重建告示牌，蓝底白字，标语写着
+你正踏入未来。
+@bgm-file:creep.m4a
+结局 Lucky Strike
+@!end
+
+# 无名之辈
+
+你划燃了火柴，挑衅地注视着对方，但是手却迟迟没有落下
+
+该死的
+
+亚瑟：我在十九岁的时候已经试过这个了
+
+你看到他愣了一下
+
+@bgm-file:Vast Longing.m4a
+
+亚瑟：我吞下一瓶药片，割开血管，然后迈入浴缸，水很温暖，就像是一个拥抱，很好笑对吧，我从来没有被这样拥抱过
+
+亚瑟：但是我没死成，醒过来的时候水已经凉了，房间里空无一人，没人知道发生了什么，最后我不得不拖着沉重的身体爬出来
+
+亚瑟：那期间我一直在想英年早逝的定义，是的，我渴望的是英年早逝。但我既搞不懂何为英年，也不明白如何早逝。
+
+亚瑟：按理说我在那个年纪该成点什么了不起的成就，至少能够被铭记才可被称为英年。我现在还差得远，而当我完成了那些该做的再去死，就远算不上早逝了。
+
+很可笑，是吧？但是弗朗西斯没有笑，他一直看着你，你突然意识到那是一种饱含痛惜的目光。
+
+亚瑟：就这样，我稀里糊涂地错过了去死的大好时机，后面无论怎么活，都是苟活，但是我还不想死
+
+亚瑟：我不想死
+
+他似乎想要走向你，他伸出了手，那一瞬间你想要期待一个拥抱，但是你没有那个勇气
+
+亚瑟：求你了
+
+他停住了
+
+弗朗西斯：走吧
+
+你错愕地看着他，似乎还在努力理解这句话的意思。
+
+弗朗西斯：活下去。
+
+@bg:casino-2007
+@bgm-file:Strike (Main Title).m4a
+
+2007 伦敦
+
+当烟花在蓝茵赌场前的草坪上点燃时，你掏出银质打火机，点燃了一根烟
+
+@cg:file:cg-arthur-2007.webp
+
+你静静地等待香烟燃烧殆尽，那微弱的光芒和漫天的烟火比起来简直不值一提
+
+你知道他们在想什么，那些草坪上对庆典翘首以盼的人，或是那些在联排别墅中一掷千金的人
+
+在此时此刻，这个念头会不约而同地浮现在他们的脑海中
+
+巴黎最显赫的家族，做梦也想不到会被这样抄底，贱卖，落在他这样一个无名之辈手中。
+
+是的，直到今天，你对自己的定义依旧是一个无名之辈。
+
+起初，你被抓千的赌场反雇佣为"游戏保护"的顾问，坐上了牌桌的另一端
+
+再之后，你成为了楼层经理，一步一步地渗透到这个系统中，拿钱办事，不辞辛苦
+
+他们喜欢你，欣赏你的聪明才智，最重要的是，你是个无名之辈
+
+这意味着你不值得任何人为之策划一起暗杀，你的赃车里不会塞着炸弹
+
+如果有朝一日，他们不再需要你时，你会消失得悄无声息，你的名字不会出现在任何一份报纸的头条
+
+说真的，他们真的记得你的名字吗？
+
+你才不在乎。
+
+荷官：柯克兰先生
+
+他走上前，在你的耳边低语几句，你不易察觉地观察着周围的人，而他们都很识趣地转过了头
+
+@bg:casino-2007
+
+亚瑟：非得今晚吗？
+
+荷官：他在等您
+
+亚瑟：......
+
+亚瑟：好吧，凌晨四点，我会在这里等他
+
+荷官：明白
+
+荷官：我的雇主，他让我代以转达问候，收购波诺弗瓦的地盘是一桩了不起的买卖，他认为这或许是一个新时代的起点。您一定筹备了很久。
+
+亚瑟：他太客气了。
+
+所谓很久，如今想起，也只不过是一个瞬间，所有的事情都发生在那个瞬间之后
+
+巴黎的波吉亚。
+
+你不禁开始想波吉亚家族在何时开始衰败的？或许是在凯撒.波吉亚死后，又或许更早。
+
+事实就是，当他们看到了凯撒的弱点，于是群起而攻之。
+
+就像他做的一样。
+
+你悄无声息地离开草坪，就好像从来不存在一样。
+
+凌晨两点，你钻进街边的一间付费电话亭，摘下话筒
+
+@bg:phone-booth
+@bgm-noir
+
+亚瑟：结束了，比我想得简单
+
+@cg:file:cg-phone-booth.webp
+
+亚瑟：路易斯.波诺弗瓦是个草包，你真该看看他在文件上签名的样子，就好像我在用他的血做墨水，他能在家族斗争中活下来简直是上帝走了眼
+
+亚瑟：今天晚上，他们都在看我，看我亲手点燃的烟花在空中燃烧成我的名字，所有人，都在注视着我的一举一动，他们说我开创了这个时代
+
+亚瑟：波诺弗瓦的赌场生意已经全部落入我的手中了，你不想祝贺我吗，就像那些人一样
+
+亚瑟：我活下去了，至少目前为止，我一直都在努力地活着
+
+@bgm-file:Francis.m4a
+
+亚瑟：............
+
+亚瑟：和我说句话吧，弗朗【耳语】
+
+亚瑟：就一句
+
+亚瑟：........
+
+你从始至终听到的，只有嘟嘟的忙音
+
+你坐在地上，脸埋在手里。压抑得想吐的绝望淹没了你
+
+@bg:phone-booth
+
+那一年东区所有的报纸头版都是关于波诺弗瓦家族的自我清洗，你在非常靠后的一行中看到过他的名字
+
+弗朗西斯.波诺弗瓦已经长眠海底
+
+但不是那样的，你知道，在此后的十多年来他都萦绕在你的心头，存在于你的存在。
+
+离开电话亭后，你掏出打火机。第一下，没打着；第二下，才擦出一簇火。
+
+街角停了一辆没熄火的车，在这个时间点不太寻常，但是你没想太多。
+
+你点燃了一支烟，等待它自然燃尽。
+
+不知从何时起，你好像不再是那个无名之辈了。
+
+而那之后，你还要再去赴一场邀约。
+
+@bgm-file:End.m4a
+结局 无名之辈
+@!end
+
+# 结局未完成
+
+该结局尚未写完，敬请期待。
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  const SPEAKERS = {
+    '弗朗西斯':'#a06bd6', '弗朗':'#a06bd6', '亚瑟':'#6fbf73', 'N.波诺弗瓦':'#c07a7a', '波诺弗瓦':'#c07a7a',
+    'L.波诺弗瓦':'#c9a86a',
+    '佩德罗':'#d9a86a', '维多利亚.柯克兰':'#d98aa0', '广播':'#b0a080', '图书管理员':'#b0a080', '邻居':'#b0a080', '警察':'#b0a080',
+    '纵火犯':'#c46a6a', '赌徒':'#c46a6a', '暴徒A':'#c46a6a', '店主':'#d9a86a', '安东尼奥':'#d9b06a', '伊万':'#8a8a8a', '基尔伯特':'#c46a6a',
+    '弗朗西斯（童年）':'#a06bd6', '亚瑟（童年）':'#6fbf73', '安东尼奥（童年）':'#d9b06a',
+    '？？':'#c0b8a8', '你':'#d6c04a', '玛丽安娜':'#c07a7a', '罗德里赫':'#c9a86a', '护士':'#b0a080', '医生':'#b0a080', '荷官':'#c9a86a'
+  };
+
+  const EN_DICT = {
+    '其他家族也盯上了我们在荷兰的影子基金，家族的持股比例，已经被压到 47% 了。':"Other families have their eyes on our shadow fund in the Netherlands. Our stake has been squeezed down to forty-seven percent.",
+    '我正在推进收购，家族大可放心。':"I'm pushing the acquisition forward. The family can rest easy.",
+    '你做得太顺了，弗朗西斯。家族不是怀疑你，我们只是提醒你...':"It's gone too smoothly for you, Francis. The family doesn't doubt you — we're only reminding you.",
+    '我当然记得，我母亲还好吗？':"Of course I remember. How is my mother?",
+    '还好。大多数时候都一言不发，我们请了最好的人照顾她，但听到你的消息时，她心情还不错。':"She's alright. Mostly she doesn't say a word. We've hired the best people to look after her. But when she hears word of you, her mood lifts.",
+    '我从来不会让她失望。':"I've never let her down.",
+    '你首先该做的是不让我们失望。':"Your first job is not to let us down.",
+    '那就是我一生的追求，我对家族始终心怀感恩嘛。':"That's my life's ambition. I've always been grateful to the family.",
+    '我以为你会请我来你的公寓，酒店会不会太...直白一点？':"I thought you'd invite me to your apartment. Isn't a hotel a little... direct?",
+    '别介意，我只是太开心了，弗朗。我希望你...喜欢我带来的东西。':"Never mind. I'm just so happy, Fran. I hope you... like what I brought.",
+    '你指的是蛋挞，还是你自己？':"Do you mean the custard tarts, or yourself?",
+    '所以，你下周就要回国了？':"So, you're going home next week?",
+    '你准备挽留我吗？':"Are you going to ask me to stay?",
+    '啊，其实我确实是这么准备的。':"Ah, actually, I was planning exactly that.",
+    '佩德罗。':"Pedro.", '嗯？':"Hmm?", '我还是更喜欢现在的你。':"I still prefer you as you are now.",
+    '什么意思？':"What do you mean?", '闭上眼。':"Close your eyes.",
+    '你想干什么？搞得这么紧张。':"What are you doing? You're making this so tense.",
+    '我舍不得你走啊。':"I can't bear to see you go.", '别动。':"Don't move.",
+    '你不是想留在这里吗？':"Didn't you want to stay here?", '别这样。':"Don't be like this.",
+    '操。':"Fuck.", '来一手最小注。':"One hand. Minimum bet.",
+    '你他妈是不是出千！':"You fucking cheated!", '我不过是动了动脑子。':"I just used my head.",
+    '动脑子也是出千！':"Using your head is cheating!",
+    '喂，有火吗。':"Hey. Got a light?", '谢了。':"Thanks.",
+    '这么晚还在这附近逗留，风衣上还有血，你绝对有些不可告人的秘密吧。':"Out this late, with blood on your coat — you've definitely got secrets to hide.",
+    '你也知道这是秘密。':"You know it's a secret.",
+    '那就带着你的秘密滚吧。':"Then take your secret and get lost.",
+    '请尽快享用您的闪电泡芙，奶油会塌陷。':"Please enjoy your éclair soon. The cream will collapse.",
+    '你长得活像你父亲的翻版。':"You look exactly like your father.",
+    '我总得给你点时间，让你先想好愿望，不是吗？':"I always give you time to make your wish first, don't I?",
+    '我的愿望只有一个。':"I only have one wish.",
+    '我希望夏天永不结束':"I wish summer would never end.",
+    '当然了我会每天都想你':"Of course, I'll miss you every day.",
+    '我会像想念夏天一样想你':"I'll miss you like I miss the summer.",
+    '告诉我。':"Tell me.",
+    '你以后会想念我吗？':"Will you miss me?",
+    '真的？':"Really?",
+    '微积分。':"Calculus.",
+    '看来你要自己走回家了，亚瑟。':"Looks like you're walking home by yourself, Arthur.",
+    '冰箱里有意大利面，你可以用微波炉热着吃。':"There's pasta in the fridge. You can heat it in the microwave.",
+    '查什么呢，小子？':"What are you looking up, kid?",
+    '他要炸政府大楼！':"He's going to blow up the government building!",
+    '是你把我们吵醒了！':"You're the one who woke us up!",
+    '都让开！凌晨两点没人睡觉吗？':"Everyone step back! Doesn't anyone sleep at two in the morning?",
+    '妈的':"Bloody hell.",
+    '我希望你...喜欢我带来的东西':"I hope you... like what I brought.",
+    '你果然在这里啊':"So you really are here.",
+    '我是亚瑟.柯克兰，现在我有九十秒解释情况，然后那三个绅士会过来，把我拖出去，在某条巷子里用我自己的脑浆重新粉刷墙壁——别问我怎么知道的':"I'm Arthur Kirkland. I've got ninety seconds to explain, then those three gentlemen will come over, drag me out, and repaint some alley wall with my brains. Don't ask how I know.",
+    '你只需要配合我演这一出，保证这是你今年最有趣的一场戏。而且...我会欠你一个人情':"You just need to play along. I guarantee this will be the most fun show you've seen all year. And... I'll owe you a favor.",
+    '30秒，赌不赌？':"Thirty seconds. Are you in?",
+    '不然呢？我看起来像是来见你们的吗？':"What else? Do I look like I came to see you lot?",
+    '很抱歉，亲爱的，我在这里没兴致了，或许你愿意带我去你家？':"So sorry, darling, I've lost interest here. Perhaps you'd take me to your place?",
+    '左转，第二个路口右转。':"Turn left, then right at the second corner.",
+    '他们确实是来找我的，我在他们的地下赌场赢了一大笔，谁都知道他们在管市场。':"They really are after me. I won big at their underground casino. Everyone knows they run the market.",
+    '他们开始想办法清扫‘不稳定因素’，这其中我排第一。':"They've started cleaning up unstable elements, and I'm at the top of the list.",
+    '你能分得清不同的老鼠长什么样吗？':"Can you tell one rat apart from another?",
+    '说实话，我没想到你会这么快进入状态。':"Honestly, I didn't expect you to get into character so fast.",
+    '通常像你这样的人会直接起身让我滚开，可你没有，你知道这很容易让人误会。':"Usually someone like you would just stand up and tell me to get lost. But you didn't. You know that's easy to misunderstand.",
+    '当然是误会你喜欢我啊。':"Of course, the misunderstanding that you like me.",
+    '你根本不住这里吧？':"You don't actually live here, do you?",
+    '一千零一夜？你喜欢海盗还是幻想自己是贵族？':"One Thousand and One Nights? Do you fancy pirates, or do you imagine yourself a nobleman?",
+    '波诺弗瓦先生':"Mister Bonnefoy.",
+    '至少你今天有了新的收获':"At least you got something new out of today.",
+    '你说得对，我像夏天。':"You're right. I am like summer.",
+    '但是夏天也是会结束的。':"But summer ends too.",
+    '亲爱的小亚瑟，冒着么大的雨也要来见我，我的确欠你一个人情。':"My dear little Arthur, coming to see me through all this rain. I do owe you a favor.",
+    '他们不记得你长什么样？':"They don't remember what you look like?",
+    '误会什么？':"Misunderstand what?",
+    '你要的是浴室，又不是住处。':"You asked for a bathroom, not a home.",
+    '别动':"Don't move.",
+    '我还真没想到':"I really didn't expect this.",
+    '弗朗西斯':"Francis.",
+    '弗朗西斯.波诺弗瓦':"Francis Bonnefoy.",
+    '你们两个认识？所以他是来见你的？':"You two know each other? So he came to see you?",
+    '喂，有火吗':"Hey. Got a light?",
+    '谢了':"Thanks.",
+    '请尽快享用您的闪电泡芙，奶油会塌陷':"Please enjoy your éclair soon. The cream will collapse.",
+    '我不过是动了动脑子':"I just used my head.",
+    '伊万.布拉金斯基，目前在伦敦警局':"Ivan Braginsky. Currently with the London police.",
+    '对我而言，是第一次，但我没得选。':"For me, it's the first time. But I have no choice.",
+    '沉进湖里应该可行':"Sinking it in the lake should work.",
+    '你要去吃点什么吗？':"Do you want to go eat something?",
+    '吃这个会感觉好一点':"This will make you feel better.",
+    '但是你脸色很难看':"But you look terrible.",
+    '就像是埋葬了自己的过去':"Like you've buried your own past.",
+    '所以你想吃点什么？或者喝一杯？':"So what do you want to eat? Or drink something?",
+    '我是说——':"I mean—",
+    '对不起，我...':"Sorry, I...",
+    '你给我的感觉很奇怪，弗朗':"You give me a strange feeling, Fran.",
+    '你看起来就好像能预知死亡一样':"You look like you can foresee death.",
+    '我也只认识她一辈子而已！':"I've only known her my whole life!",
+    '我去了医院':"I went to the hospital.",
+    '我会短暂地看不见东西，手也一直在抖':"I lose my sight for a while, and my hands keep shaking.",
+    '我得买把枪':"I need to buy a gun.",
+    '别这么看着我，弗朗，我知道你有本事弄来。':"Don't look at me like that, Fran. I know you can get one.",
+    '我知道你的家人都做什么。':"I know what your family does.",
+    '等我死后，你去把我画草稿的笔记本寄给莉兹':"After I die, send my sketch notebook to Liz.",
+    '配文我想好了，就写，等我死后你就知道我有多喜欢你':"I've thought of the caption. Write: after I die, you'll know how much I liked you.",
+    '啊，她会理解的':"Ah, she'll understand.",
+    '警察应该不是第一次做这种事吧？':"A policeman must have done this kind of thing before, no?",
+    '而我不是没得选。':"And I do have a choice.",
+    '通常我只能预知自己的死亡':"Usually I can only foresee my own death.",
+    '这有什么难的？你都认识她一辈子了！':"What's so hard about it? You've known her your whole life!",
+    '像个混蛋':"Like an asshole.",
+    '我不怎么喜欢吃甜的':"I don't really like sweets.",
+    '那你应该给我一把铲子而不是糖':"Then you should give me a shovel instead of candy.",
+    '你是认真的吗？':"Are you serious?",
+    '你觉得我杀了一个朋友之后，会因为有人请我喝一杯，就——':"Do you think that after I've killed a friend, a drink from someone would just—",
+    '就他妈重生了吗？':"Just fucking bring me back to life?",
+    '真巧啊，波诺弗瓦先生':"What a coincidence, Mister Bonnefoy.",
+'熟人而已':"Just an acquaintance.",
+    '我们谈完了，伊万，回去的路上注意安全':"We're done talking, Ivan. Be careful on your way back.",
+    '我和他回去':"I'm going back with him.",
+    '当然是回家':"Home, of course.",
+    '什么问题？':"What is it?",
+    '大概是巧合吧':"Probably a coincidence.",
+    '你更希望我是哪一个？':"Which would you rather I be?",
+    '很遗憾，世界上大部分人都是难缠的蠢货。':"Unfortunately, most people in the world are insufferable idiots.",
+    '热可可还是酒？':"Hot cocoa or a drink?",
+    '我还以为你整天和这些东西打交道。':"I thought you dealt with this stuff all day.",
+    '所以你要喝甜一点？':"So you want it a bit sweeter?",
+    '记性不错':"Good memory.",
+    '为什么这么说？':"Why do you say that?",
+    '也许她只是想证明自己的聪明才智。':"Maybe she just wanted to prove her own cleverness.",
+    '当然':"Of course.",
+    '你会弹？':"Can you play?",
+    '至少我会质疑一下':"At least I'd have my doubts.",
+    '祝你好运，因为我也不会。':"Good luck, because I can't either.",
+    '这是一个朋友留下的，他已经去世了':"A friend left this behind. He's dead now.",
+    '偶然买的，放在公寓也没怎么碰':"Bought it on a whim. Barely touched it at the apartment.",
+    '你不喜欢？':"You don't like it?",
+    '挺适合你的，这首歌':"That song suits you.",
+    '你觉得这样很酷？':"You think that makes you cool?",
+    '这些东西，就算在那个贵族独享的年代，你也有本事弄到手':"Even back when only nobles had these things, you'd have found a way to get them.",
+    '你真是法国人的噩梦':"You really are a Frenchman's nightmare.",
+    '你说什么？':"What did you say?",
+    '差点？':"Almost?",
+    '这倒还真是你会做出来的选择':"That does sound like a choice you'd make.",
+    '你为什么这么问？':"Why do you ask?",
+    '但是我来了':"But I'm here.",
+    '我很担心你':"I've been worried about you.",
+    '真巧啊，在这里看到你们探望她':"What a coincidence, seeing you here visiting her.",
+    '我只是被吓到了':"I was just taken by surprise.",
+    '我很久没收到她的消息':"I haven't heard from her in a long time.",
+    '你为什么会这么想？':"Why would you think that?",
+    '想说什么':"What do you want to say?",
+    '我以为你会关心点别的。':"I thought you'd care about something else.",
+    '19岁':"Nineteen.",
+    '24':"Twenty-four.",
+    '他喜欢我':"He liked me.",
+    '我让他觉得我也喜欢他':"I made him think I liked him too.",
+    '工作就是这样':"Work is like that.",
+    '那是我的第一个任务。':"That was my first job.",
+    '霍金德...他总是很聪明，但没聪明到留给自己一条活路——他的生意牵扯到了太多的利益，甚至包括欧洲杯的比分':"Hogden... he was always clever, but not clever enough to leave himself a way out. His business tangled up too many interests, even the European Cup scores.",
+    '当然，他值得出现在教科书上，他是个传奇。':"Of course, he deserves to be in the textbooks. He was a legend.",
+    '家族让我去摆平他。摆平的方式，当然是指让他从这个世界上消失。':"The family sent me to take care of him. And by take care of, I mean make him disappear from this world.",
+    '不能暴尸街头，而是消失——彻底消失，他出局，但他的影响力必须还在，否则我们会被其他家族盯上，而这有悖他们的观念。':"Not a body in the street. A disappearance. Completely gone. He'd be out, but his influence had to remain, or other families would come after us, and that went against their principles.",
+    '我不太在乎事情是否合法，或许这也是他们选择我去做这件事的原因':"I don't much care whether things are legal. Maybe that's why they chose me.",
+    '接近他并不难，况且我在他身上用尽了一个大学生所能想到的所有温柔和耐心，他应该认为我是这个世界上唯一不和他谈论金钱的人':"Getting close to him wasn't hard. I spent every bit of tenderness and patience a college student could imagine on him. He must have thought I was the only person in the world who never talked money with him.",
+    '他们这些生意人就是这样，脑子里想的都是利益，却又要求别人至真至纯。':"Businessmen are all like that. All they think about is profit, yet they demand everyone else be pure and sincere.",
+    '圣诞节前一周，我邀请他去搭乘加莱出发的游轮':"The week before Christmas, I invited him on a cruise leaving from Calais.",
+    '在此之前我已经在他的房间注入了少量的有毒气体，无色无味，就像波吉亚的毒药。':"Before that, I'd already pumped a small amount of toxic gas into his cabin. Colorless, odorless, like the Borgia poison.",
+    '鲨鱼笼，沉进海里，打开笼门。天亮前就只剩骨架，和铁笼一起长眠海底':"A shark cage, sunk into the sea, the door open. By dawn, nothing left but a skeleton, sleeping at the bottom with the cage.",
+    '可能吧，他们给了我股权':"Maybe. They gave me shares.",
+    '你希望这样？':"Is that what you want?",
+    '柯克兰，守法公民':"Kirkland. Law-abiding citizen.",
+    '该走了，亲爱的':"Time to go, darling.",
+    '你知道吗，我一直都在想一个问题':"You know, I've been thinking about something.",
+    '为什么每次我遇到麻烦，你都会出现？':"Why do you always show up when I'm in trouble?",
+    '就好像你一直在暗中保护我一样，这让我觉得自己很特别。':"Like you've been secretly protecting me. It makes me feel special.",
+    '巧合？':"Coincidence?",
+    '连续三次都是巧合？弗朗，你要么是我的守护天使，要么就是个变态跟踪狂':"Three times in a row is a coincidence? Fran, you're either my guardian angel or a perverted stalker.",
+    '想听实话吗？':"Want the truth?",
+    '我希望你是个变态跟踪狂。至少那样的话，我就知道你是对我有想法了':"I hope you're a perverted stalker. At least then I'd know you have feelings for me.",
+    '我太累了，每天都在和全世界最难缠的蠢货打交道。':"I'm exhausted. Every day I deal with the most insufferable idiots in the world.",
+    '热可可，我现在不像个大人，别给我酒精。':"Hot cocoa. I don't feel like an adult right now, so no alcohol.",
+    '二十五岁，弗朗，二十五岁才算真正长大':"Twenty-five, Fran. You're not really grown up until twenty-five.",
+    '我希望自己能活过二十五岁，但谁又能事事如意呢？':"I hope I live past twenty-five. But who gets everything they want?",
+    '苦一点':"Make it bitter.",
+    '上一次你在看《一千零一夜》。':"Last time you were reading One Thousand and One Nights.",
+    '毕竟我还要靠自己的聪明才智活下去':"After all, I have to survive on my own wits.",
+    '其实我觉得《一千零一夜》只讲了一个故事，关于她每晚都要讲一个故事来拯救自己的生命。一千零一个夜晚，一千零一个故事。':"Actually, I think One Thousand and One Nights tells just one story. About her telling a story every night to save her life. A thousand and one nights, a thousand and one stories.",
+    '她一定乐在其中。':"She must have enjoyed it.",
+    '因为爱一个随时可能杀死你的人需要很大的勇气，不是吗？':"Because loving someone who could kill you at any moment takes great courage, doesn't it?",
+    '就像出海航行或是盗走宝藏一样危险':"As dangerous as setting sail or stealing treasure.",
+    '也许':"Maybe.",
+    '但我更愿意相信，有些人值得你为他们冒险，即使这意味着你可能会失去一切':"But I'd rather believe some people are worth the risk, even if it means losing everything.",
+    '我可以弹这个吗？':"Can I play this?",
+    '不会':"No.",
+    '但所有人都以为我会，是不是很厉害？':"But everyone thinks I can. Isn't that impressive?",
+    '这是挑战吗？':"Is that a challenge?",
+    '你很幸运，因为在三分钟前我下定了决心要把这玩意学会。':"You're lucky, because three minutes ago I decided to learn this thing.",
+    '这首你应该听过':"You've probably heard this one.",
+    '这是什么表情':"What's with that face?",
+    '我说过了，我不会弹':"I told you, I can't play.",
+    '你知道我为什么喜欢喝苦的吗？':"Do you know why I like bitter things?",
+    '因为苦味曾经是贵族才能消费的奢侈品':"Because bitterness was once a luxury only nobles could afford.",
+    '可可、红茶、咖啡，这些苦东西哪一样不是高高在上的玩意儿':"Cocoa, black tea, coffee. Which of these bitter things isn't some lofty, high-and-mighty thing?",
+    '所以我每一次喝这些东西都觉得这些大人物几百年的力量正被我吞入体内。':"So every time I drink them, I feel like I'm swallowing centuries of power from those great men.",
+    '我可以砍了贵族的头，发动革命，自己爬上去喝。':"I could cut off the nobles' heads, start a revolution, and climb up to drink it myself.",
+    '那太好了':"Even better.",
+    '你可以多梦见我几次':"You can dream about me a few more times.",
+    '我以为你已经走了呢':"I thought you'd already left.",
+    '我睡得不太好，你可能要为此负责。':"I didn't sleep well. You might be responsible for that.",
+    '我说——你昨晚差点让我死掉。':"I'm saying, you almost killed me last night.",
+    '你洗澡是因为没有犯罪现场要处理，还是洗干净准备办事啊？':"Are you showering because there's no crime scene to clean up, or cleaning up to get down to business?",
+    '你甚至帮我换了衣服，很会照顾人嘛':"You even changed my clothes. Quite the caretaker, aren't you?",
+    '你真不该这么对我':"You really shouldn't do this to me.",
+    '昨天晚上我很开心，真的，我从来没有这么开心过':"Last night I was happy. Really. I've never been that happy.",
+    '你该让我在那一刻就死掉，弗朗':"You should have let me die in that moment, Fran.",
+    '我还可以继续住在这里吧？':"I can keep staying here, right?",
+    '因为我贱啊':"Because I'm cheap.",
+    '我以为你不会再回来了':"I thought you weren't coming back.",
+    '直觉':"Intuition.",
+    '不辞而别的场景太多了。就像霍金德.康纳德':"There are too many people who just vanish. Like Hogden Conrad.",
+    '在学校时教授还对我们讲解过他的案例——那位荷兰银行家，在赚钱方面简直是个天才':"Back in school, the professor walked us through his case. That Dutch banker, an absolute genius at making money.",
+    '圣诞节前一周他离开家，自此再未回来。之后他的基金被瓦解瓜分，但无人能再重现他昔日的光辉':"He left home the week before Christmas and never came back. His fund was dismantled and carved up afterward, but no one could recreate his former glory.",
+    '你还挺忙的嘛，之前是鹿特丹，这次是尼斯，下一次准备去哪？':"You're pretty busy, huh? Rotterdam last time, Nice this time. Where next?",
+    '比如说？':"Like what?",
+    '你认识霍金德，对吧？':"You knew Hogden, didn't you?",
+    '那时候你多大？':"How old were you then?",
+    '他呢':"And him?",
+    '你呢':"And you?",
+    '真恶心':"Disgusting.",
+    '你的观念呢？':"And your principles?",
+    '你怎么处理尸体？':"How did you dispose of the body?",
+    '你的家人，他们对这个结果满意吗？':"Your family. Were they satisfied with the result?",
+    '我在想一件事，你会不会也在骗我？':"I've been wondering something. Are you lying to me too?",
+    '或许吧':"Maybe.",
+    '你的朋友？':"A friend of yours?",
+    '布拉金斯基，伦敦警局。':"Braginsky. London police.",
+    '回哪里':"Back where?",
+    '别把事情搞复杂':"Don't make this complicated.",
+    '只需要一点点':"Just a little bit.",
+    '你买吉他了？':"You bought a guitar?",
+    '我不知道':"I don't know.",
+    '我只是觉得害怕，觉得像是被抛弃了一样':"I just feel afraid. Like I've been abandoned.",
+    '钢琴和古典乐已经过时了，大家都更热爱简单、直接、粗暴的声音，像吉他，像电子鼓，还有那些流行音乐...':"The piano and classical music are outdated. Everyone prefers simple, direct, brutal sounds now. Guitars, electronic drums, pop music...",
+    '我还以为再也见不到你了呢，我以为...':"I thought I'd never see you again. I thought...",
+    '没有人拦得住我们的孩子，即使我父亲派出他所有的儿子和手下也无济于事...':"No one can stop our child. Even if my father sent all his sons and all his men, it would be no use...",
+    '我带你上去':"I'll take you up.",
+    '我们不是来探望的，你也不该来，你知道规矩的':"We're not here to visit. And you shouldn't be here either. You know the rules.",
+    '这说明你越界了。':"That means you've crossed the line.",
+    '你为什么去那里':"Why did you go there?",
+    '你到底想干什么？':"What exactly are you trying to do?",
+    '亚瑟':"Arthur.",
+    '闭嘴':"Shut up.",
+    '我说了，闭嘴':"I said, shut up.",
+    '我可以试第二次。':"I can try a second time.",
+    '亚瑟？':"Arthur?",
+    '我还好奇你为什么不把它处理掉呢，就像你处理掉菜刀和子弹一样':"I was wondering why you didn't get rid of it, the way you got rid of the knives and bullets.",
+    '我从小就是伴随着这种味道长大的':"I grew up surrounded by this smell.",
+    '我的母亲是波诺弗瓦家族教父的女儿':"My mother was the daughter of the Bonnefoy family's godfather.",
+    '集千万宠爱于一身，任何认识她的人都会觉得她很幸运':"Adored by everyone. Anyone who knew her would think she was lucky.",
+    '而她的不幸在她爱上我父亲的那一刻才开始':"Her misfortune only began the moment she fell in love with my father.",
+    '我父亲是个警察。一个像布拉金斯基一样的警察，没身份，没背景，怀揣着一腔热血和将坏人绳之以法的野心':"My father was a policeman. A policeman like Braginsky, no status, no background, full of passion and the ambition to bring criminals to justice.",
+    '他专门调查有组织犯罪，但讽刺的是，他花了整整六个月才意识到自己爱上的女人究竟来自什么样的家庭。':"He specialized in organized crime. But the irony is, it took him six whole months to realize what kind of family the woman he loved came from.",
+    '没有，他们爱的死去活来':"No. They loved each other desperately.",
+    '我的父亲试图说服母亲和他逃跑，但他也不知道这样的两个人还能上哪里去':"My father tried to convince my mother to run away with him, but he didn't know where two people like them could even go.",
+    '家族给了我父亲一个机会，其实根本不算机会':"The family gave my father a chance. Though it wasn't really a chance at all.",
+    '而另一个不幸就是，我的母亲在那时候怀孕了。':"And the second misfortune was that my mother was pregnant by then.",
+    '我三个月大的时候，他们从宴席上带走了他':"When I was three months old, they took him away from a banquet.",
+    '没人知道发生了什么':"No one knows what happened.",
+    '但我的母亲坚信，是他的父亲和兄弟一枪打穿了她丈夫的脑袋。':"But my mother was convinced it was his father and brothers who put a bullet through her husband's head.",
+    '你知道一个三个月大的婴儿面对那种场面会怎么样吗？什么都不会发生。我甚至没有哭。':"Do you know what a three-month-old baby does in that situation? Nothing happens. I didn't even cry.",
+    '但我母亲，她从那一刻起就疯了。':"But my mother, she went mad from that moment on.",
+    '她会抱着我，在房间里来回踱步':"She would hold me and pace back and forth in the room.",
+    '她不停地说他会回来的，他会回来接我们的。有时候她会突然冲进我的房间，把我抱起来，说要带我去找他。':"She kept saying he would come back, that he would come for us. Sometimes she would burst into my room, scoop me up, and say she was taking me to find him.",
+    '终于有一天，她真的试图带我去找他——从三楼的窗户。':"Until one day, she really did try to take me to him, out the third-floor window.",
+    '不，我曾经最大的愿望就是得到他们的认可，成为家族的一员——这就是我人生中的第二个错误。':"No. My greatest wish used to be to earn their approval, to become part of the family. That was the second mistake of my life.",
+    '我怕他们，我这辈子都在怕他们。你以为我杀那些人是为了什么？为了挑衅？为了发泄？为了证明？':"I'm afraid of them. I've been afraid of them my whole life. What do you think I killed those people for? To provoke? To vent? To prove something?",
+    '我杀他们，是因为爱他们让我觉得自己还像个人。而当我开始觉得自己像个人的时候，我就必须把这种感觉扼杀掉。':"I killed them because loving them made me feel like a human being. And the moment I started feeling human, I had to strangle that feeling.",
+    '因为人是有弱点的，人会被利用，会被威胁，会被毁掉。':"Because people have weaknesses. People get used, threatened, destroyed.",
+    '因为...':"Because...",
+    '你是我的第三个错误，这让我...':"You are my third mistake. And that makes me...",
+    '这让我想要变成一个真正的人。':"It makes me want to become a real person.",
+    '什么事？':"What is it?",
+    '是伊万.布拉金斯基。':"It's Ivan Braginsky.",
+    '他们开始调查我了':"They've started investigating me.",
+    '这段开场白你上次用过了':"You used that opening line last time.",
+    '你想问我基尔伯特.贝什米特的事情？':"You want to ask me about Gilbert Beilschmidt?",
+    '家族准备放弃我了，对吧？':"The family is ready to abandon me, aren't they?",
+    '别装了，伊万。你以为我是白痴吗？':"Don't pretend, Ivan. Do you think I'm an idiot?",
+    '我没有杀掉亚瑟.柯克兰':"I didn't kill Arthur Kirkland.",
+    '不过我很好奇，伊万。如果我真的杀了亚瑟.柯克兰，你会很乐意填补那个空缺，对吧？':"But I'm curious, Ivan. If I really did kill Arthur Kirkland, you'd be more than happy to fill that vacancy, wouldn't you?",
+    '别装了':"Don't pretend.",
+    '从第一次见面开始，你的目光就不对劲。':"From the very first time we met, the way you looked at me was off.",
+    '餐厅里的糖果，关切的询问...你以为我杀了朋友之后会感激你的安慰，然后感动得以身相许？':"The candy at the diner, the concerned questions. Did you think that after I killed a friend, I'd be grateful for your comfort and fall into your arms?",
+    '是吗？':"Is that so?",
+    '你以为自己很聪明，以为可以趁虚而入。但你忘了一件事——我才是猎手，而你...':"You think you're clever, that you can slip in when I'm vulnerable. But you forgot one thing. I'm the hunter, and you...",
+    '你想说什么？说你是为了工作？为了正义？省省吧':"What do you want to say? That it's for work? For justice? Save it.",
+    '如你所愿，事情确实变得复杂了。':"As you wished, things have indeed become complicated.",
+    '你为什么...':"Why did you...",
+    '谈什么':"Talk about what?",
+    '临时的，等雨停了我们再想办法。':"Temporary. Once the rain stops, we'll figure something out.",
+    '你想念那里吗？那家人，那两个孩子？':"Do you miss it? That family, those two kids?",
+    '我知道':"I know.",
+    '那不就是我一直容忍你的原因？这就是此刻的意义。':"Isn't that exactly why I've always put up with you? This is the meaning of this moment.",
+    '我们整晚都会在一起，我不会让你在黑暗中死去的。':"We'll be together all night. I won't let you die in the dark.",
+    '你想反悔？现在还不晚。':"You want to back out? It's not too late.",
+    '你死在哪都不会难看。':"You'd never look bad no matter where you die.",
+    '闭上眼':"Close your eyes.",
+    '比爱还多。':"More than love.",
+    '少了一点吧。':"A little less.",
+    '给家族的，顺便提醒他们，这批荷官该换了。我用了整整半小时他们才发现我在算牌，这效率实在是...':"For the family. And remind them these dealers need replacing. It took them a full half hour to notice I was counting cards. That efficiency is truly...",
+    '令人失望。':"Disappointing.",
+    '做我擅长的事':"Doing what I'm good at.",
+    '和你一样':"Same as you.",
+    '你杀人，没人过问。连尸体都能妥善处理。我算个牌，难道就该被处决？':"You kill people and no one asks questions. You even dispose of the bodies neatly. But I count some cards and I deserve execution?",
+    '别恶心我了，弗朗，我不是你家族的人，也没必要遵守他们的狗屁规则。':"Don't make me sick, Fran. I'm not part of your family, and I don't have to follow their bullshit rules.",
+    '你的家族让你摆平霍金德，你照做了':"Your family told you to take care of Hogden, and you did.",
+    '但其他人呢？佩德罗.卡里埃多——溺亡；罗德里赫.埃德尔斯坦——坠楼...':"But what about the others? Pedro Carriedo, drowned. Roderich Edelstein, fell off a building...",
+    '而你，每一次都在他们最后出现的地方':"And you, every single time, you were where they were last seen.",
+    '这些人都和你有关系，对吧？他们的死法还真是...千奇百怪':"They were all connected to you, weren't they? And their deaths were so... varied.",
+    '你的家族应该不会忌惮一个初露头角的外交官，或是一个过气的钢琴师吧？':"Your family wouldn't be threatened by an up-and-coming diplomat, or a washed-up pianist, would they?",
+    '还有那个德国人，基尔伯特...':"And that German, Gilbert...",
+    '基尔伯特.贝什米特。警方查出来了死亡时间，碰巧就是...':"Gilbert Beilschmidt. The police found the time of death, and it happens to be exactly...",
+    '所以这就是你的模式，对吧？':"So this is your pattern, isn't it?",
+    '先是接近那些人，然后...啪！又一个意外死亡。你的家族以为你是在为他们工作，实际上你只是在满足自己的...':"First you get close to them, then, snap! Another accidental death. Your family thinks you're working for them, but really you're just satisfying your own...",
+    '那你为什么不杀了我啊，国王陛下？':"Then why don't you kill me, Your Majesty?",
+    '是因为我讲的故事够精彩吗？还是因为你开始在乎了？':"Is it because my story is too good? Or because you've started to care?",
+    '我猜对了，是不是？':"I'm right, aren't I?",
+    '你会像对待他们一样对待我吗？毒气？子弹？还是推下楼？':"Will you deal with me the way you dealt with them? Gas? A bullet? Or a push off a building?",
+    '啊，不对...':"Ah, no...",
+    '你已经试过了，对吧？':"You've already tried, haven't you?",
+    '但你失败了。':"But you failed.",
+    '你要是再敢碰我，我就杀了你。':"If you touch me again, I'll kill you.",
+    '你以为我不敢吗':"You think I wouldn't dare?",
+    '他没有离开她':"He didn't leave her.",
+    '所以你恨他们。':"So you hate them.",
+    '那我呢？':"And what about me?",
+    '为什么我活下来了？':"Why did I survive?",
+    '这让你什么':"It makes you what?",
+    '我跟着你来的。':"I followed you here.",
+    '看起来我这个守法公民来得正是时候':"Looks like this law-abiding citizen arrived just in time.",
+    '因为我不想让你一个人面对这些':"Because I didn't want you to face this alone.",
+    '而且，我觉得我们确实需要谈谈':"And I think we really do need to talk.",
+    '谈我们的去向，就像当年你的父母那样。':"About where we go from here. Just like your parents back then.",
+    '因为现在，我们真的走投无路了。':"Because right now, we really have nowhere left to go.",
+    '我一直很羡慕那些生在大家族中的人。':"I've always envied people born into big families.",
+    '小时候我总是坐在窗边，看着街对面那户人家':"When I was little, I'd always sit by the window and watch the family across the street.",
+    '他们每天晚上都会一起吃晚饭，父亲、母亲、两个孩子。':"Every night they'd have dinner together, a father, a mother, two kids.",
+    '餐厅的灯总是很亮，我能看到他们在笑，在说话':"The dining room light was always bright. I could see them laughing and talking.",
+    '后来房子被卖掉了，我搬出来的那天，什么都没带走':"Later the house was sold. The day I moved out, I took nothing with me.",
+    '就像我从来没有在那里生活过一样。':"As if I'd never lived there at all.",
+    '我想念那种可能性。':"I miss the possibility.",
+    '想念本来应该在那里发生但从未发生的一切，本来应该有的温暖，本来应该有的关怀，本来应该有的...归属感。':"I miss everything that should have happened there but never did. The warmth that should have been. The care that should have been. The... sense of belonging.",
+    '也许这就是为什么我一直在寻找。':"Maybe that's why I've been searching all along.",
+    '寻找一种让我觉得自己真正属于某处的感觉':"Searching for a feeling of truly belonging somewhere.",
+    '你那些可爱的家人，他们不会放过我们的，对吧？':"Your lovely family won't let us go, will they?",
+    '我们可以跑，抛下一切，我们可以做得比你父母更彻底——或者...':"We could run. Drop everything. We could go further than your parents did, or...",
+    '或者我们可以干一票大的':"Or we could do something big.",
+    '我们不走':"We're not leaving.",
+    '那座赌场，波诺弗瓦家族的心脏，合法生意最主要的收入来源。':"That casino, the heart of the Bonnefoy family, the main source of their legitimate income.",
+    '我们把它炸掉。':"We blow it up.",
+    '如果最后一夜太过难忘，你会想要重来一次吗？':"If the last night was too unforgettable, would you want to do it over?",
+    '意义个屁。所有人这辈子都在追求死后的意义，而事实上死了就是死了。':"Meaning, my ass. Everyone spends their whole life chasing meaning after death, but the truth is, dead is dead.",
+    '你是认真的吗':"Are you serious?",
+    '我们真要这么死吗？':"Are we really going to die like this?",
+    '怎么可能呢？我腿软到站不起来了。':"How could I? My legs are too weak to stand.",
+    '别搞砸了，我不想在这破地方死得难看。':"Don't screw it up. I don't want to die ugly in this shithole.",
+    '你花光自己的余生，制定了一个又一个将我骗到手杀掉的计划，然后在第二天早上半途而废，独自离开，留下我思考自己为什么会被骗。':"You spent your whole life making one plan after another to trick me and kill me, then you'd give up halfway the next morning and leave alone, leaving me to wonder why I'd been fooled.",
+    '你知道我什么时候最爱你吗？':"Do you know when I love you most?",
+    '在你会因为我笑的时候。':"When you smile because of me.",
+    '不是普通的笑，那种是忍不住的。我说的是微笑，你懂吗？微笑必须要有意识才能做到。':"Not a normal laugh, that kind you can't help. I mean a smile, you know? A smile has to be done on purpose.",
+    '真该死，当我说要炸掉这里的时候，你对着我笑了':"God damn it, when I said we should blow this place up, you smiled at me.",
+    '然后我就在想，为了这一刻死掉也不赖。':"And then I thought, dying for this moment wouldn't be so bad.",
+    '你爱我吗':"Do you love me?",
+    '你恨我吗':"Do you hate me?",
+    '现在会少一点吗':"Is it a little less now?",
+    '你脸色不太好':"You don't look well.",
+    '我们在湖边发现了一些新的证据':"We found some new evidence by the lake.",
+    '那个下午有人目击到你们在一起，而弹道报告和你的枪完全吻合。':"That afternoon, someone witnessed you two together. And the ballistics report is a perfect match for your gun.",
+    '当然，这不是什么秘密，但是...':"Of course, it's no secret, but...",
+    '他们担心的并不是你杀了贝什米特，他们担心的是...':"What they're worried about isn't that you killed Beilschmidt. What they're worried about is...",
+    '家族担心你有了弱点。你的父亲就是因为这个而死的。而现在你...':"The family is worried you've developed a weakness. Your father died because of that very thing. And now you...",
+    '他们也给了你一个机会。':"They gave you a chance too.",
+    '你...你在说什么？':"You... what are you saying?",
+    '我没有——':"I didn't—",
+    '弗朗西斯，我——':"Francis, I—",
+    '我做这些...是因为我在乎你！从第一次见到你开始，我就...':"I did all this because I care about you! From the very first time I saw you, I...",
+    '他还能活多久？':"How long does he have to live?",
+    '这值得吗？':"Is it worth it?",
+    '只是营养不良，夫人，您的孩子很安全':"Just malnutrition, ma'am. Your child is perfectly safe.",
+    '只要你们让他吃饱，他会长命百岁的。':"As long as you feed him well, he'll live to a hundred.",
+    '我在十九岁的时候已经试过这个了':"I already tried this when I was nineteen.",
+    '我吞下一瓶药片，割开血管，然后迈入浴缸，水很温暖，就像是一个拥抱，很好笑对吧，我从来没有被这样拥抱过':"I swallowed a bottle of pills, cut my veins, and stepped into the bathtub. The water was warm, like a hug. Funny, right? I'd never been held like that.",
+    '但是我没死成，醒过来的时候水已经凉了，房间里空无一人，没人知道发生了什么，最后我不得不拖着沉重的身体爬出来':"But I didn't die. When I woke up, the water had gone cold, the room was empty, no one knew what had happened. In the end I had to drag my heavy body out.",
+    '那期间我一直在想英年早逝的定义，是的，我渴望的是英年早逝。但我既搞不懂何为英年，也不明白如何早逝。':"The whole time I kept thinking about the definition of dying young. Yes, what I longed for was to die young. But I couldn't figure out what young meant, nor how to die young.",
+    '按理说我在那个年纪该成点什么了不起的成就，至少能够被铭记才可被称为英年。我现在还差得远，而当我完成了那些该做的再去死，就远算不上早逝了。':"By that age I should have achieved something great, at least been memorable enough for it to count as dying young. I'm still far from that. And if I waited until I'd done all that, then dying would no longer be young.",
+    '就这样，我稀里糊涂地错过了去死的大好时机，后面无论怎么活，都是苟活，但是我还不想死':"And so, I stupidly missed my best chance to die. Everything after that was just surviving. But I don't want to die.",
+    '我不想死':"I don't want to die.",
+    '求你了':"Please.",
+    '非得今晚吗？':"Does it have to be tonight?",
+    '好吧，凌晨四点，我会在这里等他':"Fine. Four in the morning. I'll wait for him here.",
+    '他太客气了。':"He's too kind.",
+    '结束了，比我想得简单':"It's over. Simpler than I thought.",
+    '路易斯.波诺弗瓦是个草包，你真该看看他在文件上签名的样子，就好像我在用他的血做墨水，他能在家族斗争中活下来简直是上帝走了眼':"Louis Bonnefoy is an idiot. You should have seen him sign those papers, it was like I was using his blood as ink. It's a miracle from God that he survived the family infighting.",
+    '今天晚上，他们都在看我，看我亲手点燃的烟花在空中燃烧成我的名字，所有人，都在注视着我的一举一动，他们说我开创了这个时代':"Tonight they were all watching me, watching the fireworks I lit burn my name into the sky. Everyone, watching my every move. They said I started a new era.",
+    '波诺弗瓦的赌场生意已经全部落入我的手中了，你不想祝贺我吗，就像那些人一样':"The Bonnefoy casino business is entirely in my hands now. Don't you want to congratulate me, like all those people?",
+    '我活下去了，至少目前为止，我一直都在努力地活着':"I've survived. At least so far, I've been trying hard to stay alive.",
+    '和我说句话吧，弗朗':"Just say something to me, Fran.",
+    '就一句':"Just one word.",
+    '走吧':"Go.",
+    '活下去。':"Live.",
+    '柯克兰先生':"Mister Kirkland.",
+    '他在等您':"He's waiting for you.",
+    '明白':"Understood.",
+    '我的雇主，他让我代以转达问候，收购波诺弗瓦的地盘是一桩了不起的买卖，他认为这或许是一个新时代的起点。您一定筹备了很久。':"My employer asked me to convey his regards. Acquiring the Bonnefoy territory is a remarkable deal. He believes this may be the start of a new era. You must have been planning this for a long time.",
+  };
+  const VOICES = {'弗朗西斯':{pitch:0.85,rate:0.92},'亚瑟':{pitch:1.05,rate:1.02},'佩德罗':{pitch:1.12,rate:0.94},'N.波诺弗瓦':{pitch:0.68,rate:0.9},'赌徒':{pitch:0.95,rate:1.08},'店主':{pitch:1.15,rate:0.95},'？？':{pitch:1.0,rate:1.0}};
+  const TONES={neutral:1,calm:0.95,tense:1.07,sad:0.9,angry:1.12,soft:0.93};
+  let currentTone='neutral';
+  let ttsOn=true, cachedVoices=[];
+  function loadVoices(){ if('speechSynthesis' in window) cachedVoices=window.speechSynthesis.getVoices(); }
+  if('speechSynthesis' in window){ loadVoices(); window.speechSynthesis.onvoiceschanged=loadVoices; }
+  function pickVoice(){
+    if(!cachedVoices.length) loadVoices();
+    const en=cachedVoices.filter(v=>/^en/i.test(v.lang));
+    const pref=en.find(v=>/google|natural|neural|zira|aria|david|mark/i.test(v.name));
+    return pref || en[0] || cachedVoices[0];
+  }
+  let voiceAudio=null;
+  const VOICE_FILES = {
+    '其他家族也盯上了我们在荷兰的影子基金，家族的持股比例，已经被压到 47% 了。':'voice/nbono-01.mp3',
+    '我正在推进收购，家族大可放心。':'voice/francis-01.mp3',
+    '你做得太顺了，弗朗西斯。家族不是怀疑你，我们只是提醒你...':'voice/nbono-02.mp3',
+    '我当然记得，我母亲还好吗？':'voice/francis-02.mp3',
+    '还好。大多数时候都一言不发，我们请了最好的人照顾她，但听到你的消息时，她心情还不错。':'voice/nbono-03.mp3',
+    '我从来不会让她失望。':'voice/francis-03.mp3',
+    '你首先该做的是不让我们失望。':'voice/nbono-04.mp3',
+    '那就是我一生的追求，我对家族始终心怀感恩嘛。':'voice/francis-04.mp3',
+    '操。':'voice/arthur-01.mp3', '来一手最小注。':'voice/arthur-02.mp3',
+    '你他妈是不是出千！':'voice/gambler-01.mp3', '我不过是动了动脑子。':'voice/arthur-03.mp3',
+    '动脑子也是出千！':'voice/gambler-02.mp3', '喂，有火吗。':'voice/arthur-04.mp3',
+    '谢了。':'voice/arthur-05.mp3',
+    '这么晚还在这附近逗留，风衣上还有血，你绝对有些不可告人的秘密吧。':'voice/arthur-06.mp3',
+    '你也知道这是秘密。':'voice/francis-15.mp3', '那就带着你的秘密滚吧。':'voice/arthur-07.mp3',
+    '请尽快享用您的闪电泡芙，奶油会塌陷。':'voice/owner-01.mp3',
+    '你长得活像你父亲的翻版。':'voice/lbono-01.mp3',
+    '我总得给你点时间，让你先想好愿望，不是吗？':'voice/antonio-01.mp3',
+    '我的愿望只有一个。':'voice/antonio-02.mp3',
+    '我希望夏天永不结束':'voice/antonio-03.mp3',
+    '当然了我会每天都想你':'voice/antonio-04.mp3',
+    '我会像想念夏天一样想你':'voice/antonio-05.mp3',
+    '告诉我。':'voice/francis-kid-01.mp3',
+    '你以后会想念我吗？':'voice/francis-kid-03.mp3',
+    '真的？':'voice/francis-kid-04.mp3',
+    '微积分。':'voice/arthur-kid-01.mp3',
+    '看来你要自己走回家了，亚瑟。':'voice/victoria-01.mp3',
+    '冰箱里有意大利面，你可以用微波炉热着吃。':'voice/victoria-02.mp3',
+    '查什么呢，小子？':'voice/victoria-03.mp3',
+    '他要炸政府大楼！':'voice/neighbor-01.mp3',
+    '是你把我们吵醒了！':'voice/neighbor-02.mp3',
+    '都让开！凌晨两点没人睡觉吗？':'voice/police-01.mp3',
+    '妈的':'voice/arthur-08.mp3',
+    '弗朗西斯（童年）嗯？':'voice/francis-kid-02.mp3',
+    '你果然在这里啊':'voice/arthur-09.mp3',
+    '我是亚瑟.柯克兰，现在我有九十秒解释情况，然后那三个绅士会过来，把我拖出去，在某条巷子里用我自己的脑浆重新粉刷墙壁——别问我怎么知道的':'voice/arthur-10.mp3',
+    '你只需要配合我演这一出，保证这是你今年最有趣的一场戏。而且...我会欠你一个人情':'voice/arthur-11.mp3',
+    '30秒，赌不赌？':'voice/arthur-12.mp3',
+    '不然呢？我看起来像是来见你们的吗？':'voice/arthur-13.mp3',
+    '很抱歉，亲爱的，我在这里没兴致了，或许你愿意带我去你家？':'voice/arthur-14.mp3',
+    '左转，第二个路口右转。':'voice/arthur-15.mp3',
+    '他们确实是来找我的，我在他们的地下赌场赢了一大笔，谁都知道他们在管市场。':'voice/arthur-16.mp3',
+    '他们开始想办法清扫‘不稳定因素’，这其中我排第一。':'voice/arthur-17.mp3',
+    '你能分得清不同的老鼠长什么样吗？':'voice/arthur-18.mp3',
+    '说实话，我没想到你会这么快进入状态。':'voice/arthur-19.mp3',
+    '通常像你这样的人会直接起身让我滚开，可你没有，你知道这很容易让人误会。':'voice/arthur-20.mp3',
+    '当然是误会你喜欢我啊。':'voice/arthur-21.mp3',
+    '你根本不住这里吧？':'voice/arthur-22.mp3',
+    '一千零一夜？你喜欢海盗还是幻想自己是贵族？':'voice/arthur-23.mp3',
+    '波诺弗瓦先生':'voice/arthur-24.mp3',
+    '至少你今天有了新的收获':'voice/arthur-25.mp3',
+    '你说得对，我像夏天。':'voice/francis-16.mp3',
+    '但是夏天也是会结束的。':'voice/francis-17.mp3',
+    '亲爱的小亚瑟，冒着么大的雨也要来见我，我的确欠你一个人情。':'voice/francis-18.mp3',
+    '他们不记得你长什么样？':'voice/francis-19.mp3',
+    '误会什么？':'voice/francis-20.mp3',
+    '你要的是浴室，又不是住处。':'voice/francis-21.mp3',
+    '别动':'voice/francis-22.mp3',
+    '我还真没想到':'voice/francis-23.mp3',
+    '弗朗西斯':'voice/francis-24.mp3',
+    '弗朗西斯.波诺弗瓦':'voice/francis-25.mp3',
+    '你们两个认识？所以他是来见你的？':'voice/thug-01.mp3',
+    '喂，有火吗':'voice/arthur-04.mp3',
+    '谢了':'voice/arthur-05.mp3',
+    '请尽快享用您的闪电泡芙，奶油会塌陷':'voice/owner-01.mp3',
+    '我不过是动了动脑子':'voice/arthur-03.mp3',
+    '伊万.布拉金斯基，目前在伦敦警局':'voice/ivan-01.mp3',
+    '对我而言，是第一次，但我没得选。':'voice/ivan-02.mp3',
+    '沉进湖里应该可行':'voice/ivan-03.mp3',
+    '你要去吃点什么吗？':'voice/ivan-04.mp3',
+    '吃这个会感觉好一点':'voice/ivan-05.mp3',
+    '但是你脸色很难看':'voice/ivan-06.mp3',
+    '就像是埋葬了自己的过去':'voice/ivan-07.mp3',
+    '所以你想吃点什么？或者喝一杯？':'voice/ivan-08.mp3',
+    '我是说——':'voice/ivan-09.mp3',
+    '对不起，我...':'voice/ivan-10.mp3',
+    '你给我的感觉很奇怪，弗朗':'voice/gilbert-01.mp3',
+    '你看起来就好像能预知死亡一样':'voice/gilbert-02.mp3',
+    '我也只认识她一辈子而已！':'voice/gilbert-03.mp3',
+    '我去了医院':'voice/gilbert-04.mp3',
+    '我会短暂地看不见东西，手也一直在抖':'voice/gilbert-05.mp3',
+    '我得买把枪':'voice/gilbert-06.mp3',
+    '别这么看着我，弗朗，我知道你有本事弄来。':'voice/gilbert-07.mp3',
+    '我知道你的家人都做什么。':'voice/gilbert-08.mp3',
+    '等我死后，你去把我画草稿的笔记本寄给莉兹':'voice/gilbert-09.mp3',
+    '配文我想好了，就写，等我死后你就知道我有多喜欢你':'voice/gilbert-10.mp3',
+    '啊，她会理解的':'voice/gilbert-11.mp3',
+    '警察应该不是第一次做这种事吧？':'voice/francis-26.mp3',
+    '而我不是没得选。':'voice/francis-27.mp3',
+    '通常我只能预知自己的死亡':'voice/francis-28.mp3',
+    '这有什么难的？你都认识她一辈子了！':'voice/francis-29.mp3',
+    '像个混蛋':'voice/francis-30.mp3',
+    '我不怎么喜欢吃甜的':'voice/francis-31.mp3',
+    '那你应该给我一把铲子而不是糖':'voice/francis-32.mp3',
+    '你是认真的吗？':'voice/francis-33.mp3',
+    '你觉得我杀了一个朋友之后，会因为有人请我喝一杯，就——':'voice/francis-34.mp3',
+    '就他妈重生了吗？':'voice/francis-35.mp3',
+    '真巧啊，波诺弗瓦先生':'voice/arthur-26.mp3',
+'熟人而已':'voice/francis-36.mp3',
+    '我们谈完了，伊万，回去的路上注意安全':'voice/francis-37.mp3',
+    '我和他回去':'voice/francis-38.mp3',
+    '当然是回家':'voice/francis-39.mp3',
+    '什么问题？':'voice/francis-40.mp3',
+    '大概是巧合吧':'voice/francis-41.mp3',
+    '你更希望我是哪一个？':'voice/francis-42.mp3',
+    '很遗憾，世界上大部分人都是难缠的蠢货。':'voice/francis-43.mp3',
+    '热可可还是酒？':'voice/francis-44.mp3',
+    '我还以为你整天和这些东西打交道。':'voice/francis-45.mp3',
+    '所以你要喝甜一点？':'voice/francis-46.mp3',
+    '记性不错':'voice/francis-47.mp3',
+    '为什么这么说？':'voice/francis-48.mp3',
+    '也许她只是想证明自己的聪明才智。':'voice/francis-49.mp3',
+    '弗朗西斯当然':'voice/francis-50.mp3',
+    '你会弹？':'voice/francis-51.mp3',
+    '至少我会质疑一下':'voice/francis-52.mp3',
+    '祝你好运，因为我也不会。':'voice/francis-53.mp3',
+    '这是一个朋友留下的，他已经去世了':'voice/francis-54.mp3',
+    '偶然买的，放在公寓也没怎么碰':'voice/francis-55.mp3',
+    '你不喜欢？':'voice/francis-56.mp3',
+    '挺适合你的，这首歌':'voice/francis-57.mp3',
+    '你觉得这样很酷？':'voice/francis-58.mp3',
+    '这些东西，就算在那个贵族独享的年代，你也有本事弄到手':'voice/francis-59.mp3',
+    '你真是法国人的噩梦':'voice/francis-60.mp3',
+    '你说什么？':'voice/francis-61.mp3',
+    '差点？':'voice/francis-62.mp3',
+    '这倒还真是你会做出来的选择':'voice/francis-63.mp3',
+    '你为什么这么问？':'voice/francis-64.mp3',
+    '但是我来了':'voice/francis-65.mp3',
+    '我很担心你':'voice/francis-66.mp3',
+    '真巧啊，在这里看到你们探望她':'voice/francis-67.mp3',
+    '我只是被吓到了':'voice/francis-68.mp3',
+    '我很久没收到她的消息':'voice/francis-69.mp3',
+    '你为什么会这么想？':'voice/francis-70.mp3',
+    '想说什么':'voice/francis-71.mp3',
+    '我以为你会关心点别的。':'voice/francis-72.mp3',
+    '19岁':'voice/francis-73.mp3',
+    '24':'voice/francis-74.mp3',
+    '他喜欢我':'voice/francis-75.mp3',
+    '我让他觉得我也喜欢他':'voice/francis-76.mp3',
+    '工作就是这样':'voice/francis-77.mp3',
+    '那是我的第一个任务。':'voice/francis-78.mp3',
+    '霍金德...他总是很聪明，但没聪明到留给自己一条活路——他的生意牵扯到了太多的利益，甚至包括欧洲杯的比分':'voice/francis-79.mp3',
+    '当然，他值得出现在教科书上，他是个传奇。':'voice/francis-80.mp3',
+    '家族让我去摆平他。摆平的方式，当然是指让他从这个世界上消失。':'voice/francis-81.mp3',
+    '不能暴尸街头，而是消失——彻底消失，他出局，但他的影响力必须还在，否则我们会被其他家族盯上，而这有悖他们的观念。':'voice/francis-82.mp3',
+    '我不太在乎事情是否合法，或许这也是他们选择我去做这件事的原因':'voice/francis-83.mp3',
+    '接近他并不难，况且我在他身上用尽了一个大学生所能想到的所有温柔和耐心，他应该认为我是这个世界上唯一不和他谈论金钱的人':'voice/francis-84.mp3',
+    '他们这些生意人就是这样，脑子里想的都是利益，却又要求别人至真至纯。':'voice/francis-85.mp3',
+    '圣诞节前一周，我邀请他去搭乘加莱出发的游轮':'voice/francis-86.mp3',
+    '在此之前我已经在他的房间注入了少量的有毒气体，无色无味，就像波吉亚的毒药。':'voice/francis-87.mp3',
+    '鲨鱼笼，沉进海里，打开笼门。天亮前就只剩骨架，和铁笼一起长眠海底':'voice/francis-88.mp3',
+    '可能吧，他们给了我股权':'voice/francis-89.mp3',
+    '你希望这样？':'voice/francis-90.mp3',
+    '柯克兰，守法公民':'voice/arthur-27.mp3',
+    '该走了，亲爱的':'voice/arthur-28.mp3',
+    '你知道吗，我一直都在想一个问题':'voice/arthur-29.mp3',
+    '为什么每次我遇到麻烦，你都会出现？':'voice/arthur-30.mp3',
+    '就好像你一直在暗中保护我一样，这让我觉得自己很特别。':'voice/arthur-31.mp3',
+    '巧合？':'voice/arthur-32.mp3',
+    '连续三次都是巧合？弗朗，你要么是我的守护天使，要么就是个变态跟踪狂':'voice/arthur-33.mp3',
+    '想听实话吗？':'voice/arthur-34.mp3',
+    '我希望你是个变态跟踪狂。至少那样的话，我就知道你是对我有想法了':'voice/arthur-35.mp3',
+    '我太累了，每天都在和全世界最难缠的蠢货打交道。':'voice/arthur-36.mp3',
+    '热可可，我现在不像个大人，别给我酒精。':'voice/arthur-37.mp3',
+    '二十五岁，弗朗，二十五岁才算真正长大':'voice/arthur-38.mp3',
+    '我希望自己能活过二十五岁，但谁又能事事如意呢？':'voice/arthur-39.mp3',
+    '苦一点':'voice/arthur-40.mp3',
+    '上一次你在看《一千零一夜》。':'voice/arthur-41.mp3',
+    '毕竟我还要靠自己的聪明才智活下去':'voice/arthur-42.mp3',
+    '其实我觉得《一千零一夜》只讲了一个故事，关于她每晚都要讲一个故事来拯救自己的生命。一千零一个夜晚，一千零一个故事。':'voice/arthur-43.mp3',
+    '她一定乐在其中。':'voice/arthur-44.mp3',
+    '因为爱一个随时可能杀死你的人需要很大的勇气，不是吗？':'voice/arthur-45.mp3',
+    '就像出海航行或是盗走宝藏一样危险':'voice/arthur-46.mp3',
+    '也许':'voice/arthur-47.mp3',
+    '但我更愿意相信，有些人值得你为他们冒险，即使这意味着你可能会失去一切':'voice/arthur-48.mp3',
+    '我可以弹这个吗？':'voice/arthur-49.mp3',
+    '不会':'voice/arthur-50.mp3',
+    '但所有人都以为我会，是不是很厉害？':'voice/arthur-51.mp3',
+    '这是挑战吗？':'voice/arthur-52.mp3',
+    '你很幸运，因为在三分钟前我下定了决心要把这玩意学会。':'voice/arthur-53.mp3',
+    '这首你应该听过':'voice/arthur-54.mp3',
+    '这是什么表情':'voice/arthur-55.mp3',
+    '我说过了，我不会弹':'voice/arthur-56.mp3',
+    '你知道我为什么喜欢喝苦的吗？':'voice/arthur-57.mp3',
+    '因为苦味曾经是贵族才能消费的奢侈品':'voice/arthur-58.mp3',
+    '可可、红茶、咖啡，这些苦东西哪一样不是高高在上的玩意儿':'voice/arthur-59.mp3',
+    '所以我每一次喝这些东西都觉得这些大人物几百年的力量正被我吞入体内。':'voice/arthur-60.mp3',
+    '亚瑟当然':'voice/arthur-61.mp3',
+    '我可以砍了贵族的头，发动革命，自己爬上去喝。':'voice/arthur-62.mp3',
+    '那太好了':'voice/arthur-63.mp3',
+    '你可以多梦见我几次':'voice/arthur-64.mp3',
+    '我以为你已经走了呢':'voice/arthur-65.mp3',
+    '我睡得不太好，你可能要为此负责。':'voice/arthur-66.mp3',
+    '我说——你昨晚差点让我死掉。':'voice/arthur-67.mp3',
+    '你洗澡是因为没有犯罪现场要处理，还是洗干净准备办事啊？':'voice/arthur-68.mp3',
+    '你甚至帮我换了衣服，很会照顾人嘛':'voice/arthur-69.mp3',
+    '你真不该这么对我':'voice/arthur-70.mp3',
+    '昨天晚上我很开心，真的，我从来没有这么开心过':'voice/arthur-71.mp3',
+    '你该让我在那一刻就死掉，弗朗':'voice/arthur-72.mp3',
+    '我还可以继续住在这里吧？':'voice/arthur-73.mp3',
+    '因为我贱啊':'voice/arthur-74.mp3',
+    '我以为你不会再回来了':'voice/arthur-75.mp3',
+    '直觉':'voice/arthur-76.mp3',
+    '不辞而别的场景太多了。就像霍金德.康纳德':'voice/arthur-77.mp3',
+    '在学校时教授还对我们讲解过他的案例——那位荷兰银行家，在赚钱方面简直是个天才':'voice/arthur-78.mp3',
+    '圣诞节前一周他离开家，自此再未回来。之后他的基金被瓦解瓜分，但无人能再重现他昔日的光辉':'voice/arthur-79.mp3',
+    '你还挺忙的嘛，之前是鹿特丹，这次是尼斯，下一次准备去哪？':'voice/arthur-80.mp3',
+    '比如说？':'voice/arthur-81.mp3',
+    '你认识霍金德，对吧？':'voice/arthur-82.mp3',
+    '那时候你多大？':'voice/arthur-83.mp3',
+    '他呢':'voice/arthur-84.mp3',
+    '你呢':'voice/arthur-85.mp3',
+    '真恶心':'voice/arthur-86.mp3',
+    '你的观念呢？':'voice/arthur-87.mp3',
+    '你怎么处理尸体？':'voice/arthur-88.mp3',
+    '你的家人，他们对这个结果满意吗？':'voice/arthur-89.mp3',
+    '我在想一件事，你会不会也在骗我？':'voice/arthur-90.mp3',
+    '或许吧':'voice/arthur-91.mp3',
+    '你的朋友？':'voice/ivan-11.mp3',
+    '布拉金斯基，伦敦警局。':'voice/ivan-12.mp3',
+    '回哪里':'voice/ivan-13.mp3',
+    '别把事情搞复杂':'voice/ivan-14.mp3',
+    '只需要一点点':'voice/ivan-15.mp3',
+    '你买吉他了？':'voice/roderich-01.mp3',
+    '我不知道':'voice/roderich-02.mp3',
+    '我只是觉得害怕，觉得像是被抛弃了一样':'voice/roderich-03.mp3',
+    '钢琴和古典乐已经过时了，大家都更热爱简单、直接、粗暴的声音，像吉他，像电子鼓，还有那些流行音乐...':'voice/roderich-04.mp3',
+    '我还以为再也见不到你了呢，我以为...':'voice/marianne-01.mp3',
+    '没有人拦得住我们的孩子，即使我父亲派出他所有的儿子和手下也无济于事...':'voice/marianne-02.mp3',
+    '我带你上去':'voice/nurse-01.mp3',
+    '我们不是来探望的，你也不该来，你知道规矩的':'voice/nbono-05.mp3',
+    '这说明你越界了。':'voice/nbono-06.mp3',
+    '你为什么去那里':'voice/francis-91.mp3',
+    '你到底想干什么？':'voice/francis-92.mp3',
+    '亚瑟':'voice/francis-93.mp3',
+    '闭嘴':'voice/francis-94.mp3',
+    '我说了，闭嘴':'voice/francis-95.mp3',
+    '我可以试第二次。':'voice/francis-96.mp3',
+    '亚瑟？':'voice/francis-97.mp3',
+    '我还好奇你为什么不把它处理掉呢，就像你处理掉菜刀和子弹一样':'voice/francis-98.mp3',
+    '我从小就是伴随着这种味道长大的':'voice/francis-99.mp3',
+    '我的母亲是波诺弗瓦家族教父的女儿':'voice/francis-100.mp3',
+    '集千万宠爱于一身，任何认识她的人都会觉得她很幸运':'voice/francis-101.mp3',
+    '而她的不幸在她爱上我父亲的那一刻才开始':'voice/francis-102.mp3',
+    '我父亲是个警察。一个像布拉金斯基一样的警察，没身份，没背景，怀揣着一腔热血和将坏人绳之以法的野心':'voice/francis-103.mp3',
+    '他专门调查有组织犯罪，但讽刺的是，他花了整整六个月才意识到自己爱上的女人究竟来自什么样的家庭。':'voice/francis-104.mp3',
+    '没有，他们爱的死去活来':'voice/francis-105.mp3',
+    '我的父亲试图说服母亲和他逃跑，但他也不知道这样的两个人还能上哪里去':'voice/francis-106.mp3',
+    '家族给了我父亲一个机会，其实根本不算机会':'voice/francis-107.mp3',
+    '而另一个不幸就是，我的母亲在那时候怀孕了。':'voice/francis-108.mp3',
+    '我三个月大的时候，他们从宴席上带走了他':'voice/francis-109.mp3',
+    '没人知道发生了什么':'voice/francis-110.mp3',
+    '但我的母亲坚信，是他的父亲和兄弟一枪打穿了她丈夫的脑袋。':'voice/francis-111.mp3',
+    '你知道一个三个月大的婴儿面对那种场面会怎么样吗？什么都不会发生。我甚至没有哭。':'voice/francis-112.mp3',
+    '但我母亲，她从那一刻起就疯了。':'voice/francis-113.mp3',
+    '她会抱着我，在房间里来回踱步':'voice/francis-114.mp3',
+    '她不停地说他会回来的，他会回来接我们的。有时候她会突然冲进我的房间，把我抱起来，说要带我去找他。':'voice/francis-115.mp3',
+    '终于有一天，她真的试图带我去找他——从三楼的窗户。':'voice/francis-116.mp3',
+    '不，我曾经最大的愿望就是得到他们的认可，成为家族的一员——这就是我人生中的第二个错误。':'voice/francis-117.mp3',
+    '我怕他们，我这辈子都在怕他们。你以为我杀那些人是为了什么？为了挑衅？为了发泄？为了证明？':'voice/francis-118.mp3',
+    '我杀他们，是因为爱他们让我觉得自己还像个人。而当我开始觉得自己像个人的时候，我就必须把这种感觉扼杀掉。':'voice/francis-119.mp3',
+    '因为人是有弱点的，人会被利用，会被威胁，会被毁掉。':'voice/francis-120.mp3',
+    '因为...':'voice/francis-121.mp3',
+    '你是我的第三个错误，这让我...':'voice/francis-122.mp3',
+    '这让我想要变成一个真正的人。':'voice/francis-123.mp3',
+    '什么事？':'voice/francis-124.mp3',
+    '是伊万.布拉金斯基。':'voice/francis-125.mp3',
+    '他们开始调查我了':'voice/francis-126.mp3',
+    '这段开场白你上次用过了':'voice/francis-127.mp3',
+    '你想问我基尔伯特.贝什米特的事情？':'voice/francis-128.mp3',
+    '家族准备放弃我了，对吧？':'voice/francis-129.mp3',
+    '别装了，伊万。你以为我是白痴吗？':'voice/francis-130.mp3',
+    '我没有杀掉亚瑟.柯克兰':'voice/francis-131.mp3',
+    '不过我很好奇，伊万。如果我真的杀了亚瑟.柯克兰，你会很乐意填补那个空缺，对吧？':'voice/francis-132.mp3',
+    '别装了':'voice/francis-133.mp3',
+    '从第一次见面开始，你的目光就不对劲。':'voice/francis-134.mp3',
+    '餐厅里的糖果，关切的询问...你以为我杀了朋友之后会感激你的安慰，然后感动得以身相许？':'voice/francis-135.mp3',
+    '是吗？':'voice/francis-136.mp3',
+    '你以为自己很聪明，以为可以趁虚而入。但你忘了一件事——我才是猎手，而你...':'voice/francis-137.mp3',
+    '你想说什么？说你是为了工作？为了正义？省省吧':'voice/francis-138.mp3',
+    '如你所愿，事情确实变得复杂了。':'voice/francis-139.mp3',
+    '你为什么...':'voice/francis-140.mp3',
+    '谈什么':'voice/francis-141.mp3',
+    '临时的，等雨停了我们再想办法。':'voice/francis-142.mp3',
+    '你想念那里吗？那家人，那两个孩子？':'voice/francis-143.mp3',
+    '我知道':'voice/francis-144.mp3',
+    '那不就是我一直容忍你的原因？这就是此刻的意义。':'voice/francis-145.mp3',
+    '我们整晚都会在一起，我不会让你在黑暗中死去的。':'voice/francis-146.mp3',
+    '你想反悔？现在还不晚。':'voice/francis-147.mp3',
+    '你死在哪都不会难看。':'voice/francis-148.mp3',
+    '闭上眼':'voice/francis-149.mp3',
+    '比爱还多。':'voice/francis-150.mp3',
+    '少了一点吧。':'voice/francis-151.mp3',
+    '给家族的，顺便提醒他们，这批荷官该换了。我用了整整半小时他们才发现我在算牌，这效率实在是...':'voice/arthur-92.mp3',
+    '令人失望。':'voice/arthur-93.mp3',
+    '做我擅长的事':'voice/arthur-94.mp3',
+    '和你一样':'voice/arthur-95.mp3',
+    '你杀人，没人过问。连尸体都能妥善处理。我算个牌，难道就该被处决？':'voice/arthur-96.mp3',
+    '别恶心我了，弗朗，我不是你家族的人，也没必要遵守他们的狗屁规则。':'voice/arthur-97.mp3',
+    '你的家族让你摆平霍金德，你照做了':'voice/arthur-98.mp3',
+    '但其他人呢？佩德罗.卡里埃多——溺亡；罗德里赫.埃德尔斯坦——坠楼...':'voice/arthur-99.mp3',
+    '而你，每一次都在他们最后出现的地方':'voice/arthur-100.mp3',
+    '这些人都和你有关系，对吧？他们的死法还真是...千奇百怪':'voice/arthur-101.mp3',
+    '你的家族应该不会忌惮一个初露头角的外交官，或是一个过气的钢琴师吧？':'voice/arthur-102.mp3',
+    '还有那个德国人，基尔伯特...':'voice/arthur-103.mp3',
+    '基尔伯特.贝什米特。警方查出来了死亡时间，碰巧就是...':'voice/arthur-104.mp3',
+    '所以这就是你的模式，对吧？':'voice/arthur-105.mp3',
+    '先是接近那些人，然后...啪！又一个意外死亡。你的家族以为你是在为他们工作，实际上你只是在满足自己的...':'voice/arthur-106.mp3',
+    '那你为什么不杀了我啊，国王陛下？':'voice/arthur-107.mp3',
+    '是因为我讲的故事够精彩吗？还是因为你开始在乎了？':'voice/arthur-108.mp3',
+    '我猜对了，是不是？':'voice/arthur-109.mp3',
+    '你会像对待他们一样对待我吗？毒气？子弹？还是推下楼？':'voice/arthur-110.mp3',
+    '啊，不对...':'voice/arthur-111.mp3',
+    '你已经试过了，对吧？':'voice/arthur-112.mp3',
+    '但你失败了。':'voice/arthur-113.mp3',
+    '你要是再敢碰我，我就杀了你。':'voice/arthur-114.mp3',
+    '你以为我不敢吗':'voice/arthur-115.mp3',
+    '他没有离开她':'voice/arthur-116.mp3',
+    '所以你恨他们。':'voice/arthur-117.mp3',
+    '那我呢？':'voice/arthur-118.mp3',
+    '为什么我活下来了？':'voice/arthur-119.mp3',
+    '这让你什么':'voice/arthur-120.mp3',
+    '我跟着你来的。':'voice/arthur-121.mp3',
+    '看起来我这个守法公民来得正是时候':'voice/arthur-122.mp3',
+    '因为我不想让你一个人面对这些':'voice/arthur-123.mp3',
+    '而且，我觉得我们确实需要谈谈':'voice/arthur-124.mp3',
+    '谈我们的去向，就像当年你的父母那样。':'voice/arthur-125.mp3',
+    '因为现在，我们真的走投无路了。':'voice/arthur-126.mp3',
+    '我一直很羡慕那些生在大家族中的人。':'voice/arthur-127.mp3',
+    '小时候我总是坐在窗边，看着街对面那户人家':'voice/arthur-128.mp3',
+    '他们每天晚上都会一起吃晚饭，父亲、母亲、两个孩子。':'voice/arthur-129.mp3',
+    '餐厅的灯总是很亮，我能看到他们在笑，在说话':'voice/arthur-130.mp3',
+    '后来房子被卖掉了，我搬出来的那天，什么都没带走':'voice/arthur-131.mp3',
+    '就像我从来没有在那里生活过一样。':'voice/arthur-132.mp3',
+    '我想念那种可能性。':'voice/arthur-133.mp3',
+    '想念本来应该在那里发生但从未发生的一切，本来应该有的温暖，本来应该有的关怀，本来应该有的...归属感。':'voice/arthur-134.mp3',
+    '也许这就是为什么我一直在寻找。':'voice/arthur-135.mp3',
+    '寻找一种让我觉得自己真正属于某处的感觉':'voice/arthur-136.mp3',
+    '你那些可爱的家人，他们不会放过我们的，对吧？':'voice/arthur-137.mp3',
+    '我们可以跑，抛下一切，我们可以做得比你父母更彻底——或者...':'voice/arthur-138.mp3',
+    '或者我们可以干一票大的':'voice/arthur-139.mp3',
+    '我们不走':'voice/arthur-140.mp3',
+    '那座赌场，波诺弗瓦家族的心脏，合法生意最主要的收入来源。':'voice/arthur-141.mp3',
+    '我们把它炸掉。':'voice/arthur-142.mp3',
+    '如果最后一夜太过难忘，你会想要重来一次吗？':'voice/arthur-143.mp3',
+    '意义个屁。所有人这辈子都在追求死后的意义，而事实上死了就是死了。':'voice/arthur-144.mp3',
+    '你是认真的吗':'voice/arthur-145.mp3',
+    '我们真要这么死吗？':'voice/arthur-146.mp3',
+    '怎么可能呢？我腿软到站不起来了。':'voice/arthur-147.mp3',
+    '别搞砸了，我不想在这破地方死得难看。':'voice/arthur-148.mp3',
+    '你花光自己的余生，制定了一个又一个将我骗到手杀掉的计划，然后在第二天早上半途而废，独自离开，留下我思考自己为什么会被骗。':'voice/arthur-149.mp3',
+    '你知道我什么时候最爱你吗？':'voice/arthur-150.mp3',
+    '在你会因为我笑的时候。':'voice/arthur-151.mp3',
+    '不是普通的笑，那种是忍不住的。我说的是微笑，你懂吗？微笑必须要有意识才能做到。':'voice/arthur-152.mp3',
+    '真该死，当我说要炸掉这里的时候，你对着我笑了':'voice/arthur-153.mp3',
+    '然后我就在想，为了这一刻死掉也不赖。':'voice/arthur-154.mp3',
+    '你爱我吗':'voice/arthur-155.mp3',
+    '你恨我吗':'voice/arthur-156.mp3',
+    '现在会少一点吗':'voice/arthur-157.mp3',
+    '你脸色不太好':'voice/ivan-16.mp3',
+    '我们在湖边发现了一些新的证据':'voice/ivan-17.mp3',
+    '那个下午有人目击到你们在一起，而弹道报告和你的枪完全吻合。':'voice/ivan-18.mp3',
+    '当然，这不是什么秘密，但是...':'voice/ivan-19.mp3',
+    '他们担心的并不是你杀了贝什米特，他们担心的是...':'voice/ivan-20.mp3',
+    '家族担心你有了弱点。你的父亲就是因为这个而死的。而现在你...':'voice/ivan-21.mp3',
+    '他们也给了你一个机会。':'voice/ivan-22.mp3',
+    '你...你在说什么？':'voice/ivan-23.mp3',
+    '我没有——':'voice/ivan-24.mp3',
+    '弗朗西斯，我——':'voice/ivan-25.mp3',
+    '我做这些...是因为我在乎你！从第一次见到你开始，我就...':'voice/ivan-26.mp3',
+    '他还能活多久？':'voice/victoria-04.mp3',
+    '这值得吗？':'voice/victoria-05.mp3',
+    '只是营养不良，夫人，您的孩子很安全':'voice/doctor-01.mp3',
+    '只要你们让他吃饱，他会长命百岁的。':'voice/doctor-02.mp3',
+    '我在十九岁的时候已经试过这个了':'voice/arthur-158.mp3',
+    '我吞下一瓶药片，割开血管，然后迈入浴缸，水很温暖，就像是一个拥抱，很好笑对吧，我从来没有被这样拥抱过':'voice/arthur-159.mp3',
+    '但是我没死成，醒过来的时候水已经凉了，房间里空无一人，没人知道发生了什么，最后我不得不拖着沉重的身体爬出来':'voice/arthur-160.mp3',
+    '那期间我一直在想英年早逝的定义，是的，我渴望的是英年早逝。但我既搞不懂何为英年，也不明白如何早逝。':'voice/arthur-161.mp3',
+    '按理说我在那个年纪该成点什么了不起的成就，至少能够被铭记才可被称为英年。我现在还差得远，而当我完成了那些该做的再去死，就远算不上早逝了。':'voice/arthur-162.mp3',
+    '就这样，我稀里糊涂地错过了去死的大好时机，后面无论怎么活，都是苟活，但是我还不想死':'voice/arthur-163.mp3',
+    '我不想死':'voice/arthur-164.mp3',
+    '求你了':'voice/arthur-165.mp3',
+    '非得今晚吗？':'voice/arthur-166.mp3',
+    '好吧，凌晨四点，我会在这里等他':'voice/arthur-167.mp3',
+    '他太客气了。':'voice/arthur-168.mp3',
+    '结束了，比我想得简单':'voice/arthur-169.mp3',
+    '路易斯.波诺弗瓦是个草包，你真该看看他在文件上签名的样子，就好像我在用他的血做墨水，他能在家族斗争中活下来简直是上帝走了眼':'voice/arthur-170.mp3',
+    '今天晚上，他们都在看我，看我亲手点燃的烟花在空中燃烧成我的名字，所有人，都在注视着我的一举一动，他们说我开创了这个时代':'voice/arthur-171.mp3',
+    '波诺弗瓦的赌场生意已经全部落入我的手中了，你不想祝贺我吗，就像那些人一样':'voice/arthur-172.mp3',
+    '我活下去了，至少目前为止，我一直都在努力地活着':'voice/arthur-173.mp3',
+    '和我说句话吧，弗朗':'voice/arthur-174.mp3',
+    '就一句':'voice/arthur-175.mp3',
+    '走吧':'voice/francis-152.mp3',
+    '活下去。':'voice/francis-153.mp3',
+    '柯克兰先生':'voice/dealer-01.mp3',
+    '他在等您':'voice/dealer-02.mp3',
+    '明白':'voice/dealer-03.mp3',
+    '我的雇主，他让我代以转达问候，收购波诺弗瓦的地盘是一桩了不起的买卖，他认为这或许是一个新时代的起点。您一定筹备了很久。':'voice/dealer-04.mp3',
+  };
+  const voiceCache={};
+  function preloadVoices(){ for(const f of Object.values(VOICE_FILES)){ const a=new Audio((window.MEDIA&&window.MEDIA[f])||('media/'+f)); a.preload='auto'; try{a.load();}catch(e){} voiceCache[f]=a; } }
+  function preloadBGM(){
+    const files=new Set(['Strike (Main Title).m4a']);
+    scenes.forEach(s=>{ s.pages.forEach(p=>{ if(p.type==='fx'&&p.fx&&p.fx.startsWith('bgm-file:')) files.add(p.fx.slice(9).trim()); }); });
+    files.forEach(f=>{ const a=new Audio('media/'+encodeURI(f)); a.preload='auto'; try{a.load();}catch(e){} });
+  }
+  function stopSpeech(){ if('speechSynthesis' in window) window.speechSynthesis.cancel(); if(voiceAudio){ try{voiceAudio.pause()}catch(e){} voiceAudio=null; } }
+  function speak(text, char){
+    if(!ttsOn || skipping) return;
+    if(!('speechSynthesis' in window)) return;
+    const en=EN_DICT[text]; if(!en) return;
+    const v=VOICES[char]||{pitch:1,rate:1};
+    const u=new SpeechSynthesisUtterance(en); u.lang='en-US'; u.pitch=v.pitch; u.rate=v.rate;
+    const voice=pickVoice(); if(voice) u.voice=voice;
+    stopSpeech(); window.speechSynthesis.speak(u);
+  }
+  function playVoice(text, char, whisper){
+    if(!ttsOn || skipping) return;
+    const base=VOICE_FILES[char+text] || VOICE_FILES[text];
+    if(!base){ speak(text,char); return; }
+    const file=whisper ? base.replace(/\.mp3$/,'-whisper.mp3') : base;
+    if(voiceAudio){ try{voiceAudio.pause()}catch(e){} }
+    voiceAudio=voiceCache[file] || new Audio((window.MEDIA&&window.MEDIA[file])||('media/'+file));
+    try{ voiceAudio.currentTime=0; voiceAudio.playbackRate=TONES[currentTone]||1; }catch(e){}
+    const fail=()=>{ voiceAudio=null; if(whisper) playVoice(text,char,false); else speak(text,char); };
+    voiceAudio.onerror=fail;
+    voiceAudio.play().catch(fail);
+  }
+
+  const $ = id => document.getElementById(id);
+  const stage=$('stage'), titleEl=$('scene-title'), textEl=$('text'), choicesEl=$('choices'), hintEl=$('hint'),
+        tintEl=$('tint'), vignetteEl=$('vignette'), flashEl=$('flash'),
+        muteEl=$('mute'), voiceEl=$('voice'), restartEl=$('restart'), menuBtn=$('menu-btn'),
+        bgImg=$('bg-img'), cgbackImg=$('cgback-img'), brInt=$('branch-intuitive'), brRat=$('branch-rational'), brIce=$('branch-ice'), brFire=$('branch-fire'),
+        gameEl=$('game'), gameInner=$('game-inner'), homeEl=$('home'), panelEl=$('panel'), pauseEl=$('pause'), ostEl=$('ost'), ostList=$('ost-list'), backBtn=$('back-btn'), rewindBtn=$('rewind-btn'),
+        cv=$('fx'), ctx=cv.getContext('2d'), bcv=$('burst'), bctx=bcv.getContext('2d'), fadeEl=$('fade');
+
+  function stripTags(t){ let whisper=false; const s=t.replace(/【([^】]*)】/g,(m,k)=>{ if(/耳语|whisper/i.test(k)) whisper=true; return ''; }).trim(); return {text:s,whisper}; }
+  function parse(raw){
+    const lines=raw.split(/\r?\n/); const scenes=[]; let cur=null;
+    for(const rawLine of lines){
+      const line=rawLine.trim(); if(!line) continue;
+      if(line.startsWith('# ')){ cur={title:line.slice(2).trim(),effects:[],pages:[]}; scenes.push(cur); }
+      else if(line.startsWith('@cg:')){ if(!cur) continue; const cs=line.slice(4).trim(); if(cs.startsWith('cut:')) cur.pages.push({type:'cg',mode:'cut',spec:'file:'+cs.slice(4).trim()}); else if(cs.startsWith('file:')) cur.pages.push({type:'cg',mode:'fade',spec:cs}); else cur.pages.push({type:'cg',mode:'fade',spec:'file:'+cs}); }
+      else if(line.startsWith('@branch')){
+        if(!cur) continue;
+        const b={type:'branch',intuitive:{label:'',target:'NEXT'},rational:{label:'',target:'NEXT'}};
+        line.slice(7).trim().split(/\s+/).forEach(t=>{ const m=t.match(/^(直觉|理性):(.+?)\|(.+)$/); if(m){ const o={label:m[2].trim(),target:m[3].trim()}; if(m[1]==='直觉') b.intuitive=o; else b.rational=o; } });
+        cur.pages.push(b);
+      }
+      else if(line.startsWith('@choice')){ if(cur) cur.pages.push({type:'finalchoice'}); }
+      else if(line.startsWith('@game:')){ if(cur) cur.pages.push({type:'game',game:line.slice(6).trim()}); }
+      else if(line.startsWith('@bgm-file:')){ if(cur) cur.pages.push({type:'fx',fx:line.slice(1).trim()}); }
+      else if(line.startsWith('@')){
+        if(!cur) continue;
+        const toks=line.split(/\s+/).filter(t=>t && t.startsWith('@'));
+        if(toks.length===1){
+          const t=toks[0];
+          if(t.startsWith('@!')) cur.pages.push({type:'fx',fx:t.slice(2)});
+          else if(t.startsWith('@bg:')) cur.pages.push({type:'bg',name:t.slice(4)});
+          else if(t.startsWith('@bgm-')) cur.pages.push({type:'fx',fx:t.slice(1)});
+          else cur.effects.push(t.slice(1));
+        } else {
+          toks.forEach(t=>{ if(t.startsWith('@!')) cur.pages.push({type:'fx',fx:t.slice(2)}); else if(t.startsWith('@')) cur.effects.push(t.slice(1)); });
+        }
+      }
+      else if(/^\[\[(.+?)\|(.+?)\]\]$/.test(line)){ const m=line.match(/^\[\[(.+?)\|(.+?)\]\]$/); cur.pages.push({type:'choice',label:m[1],target:m[2].trim()}); }
+      else if(/^\[\[(.+?)\]\]$/.test(line)){ const m=line.match(/^\[\[(.+?)\]\]$/); cur.pages.push({type:'choice',label:m[1],target:'NEXT'}); }
+      else { const dm=line.match(/^([^\s：:]{1,14})[：:]\s?(.*)$/); if(dm){ const sp=dm[1].replace(/【[^】]*】/g,'').trim(); if(SPEAKERS[sp]){ const st=stripTags(dm[2]); cur.pages.push({type:'dialogue',speaker:sp,text:st.text,whisper:st.whisper}); } else { const st=stripTags(line); cur.pages.push({type:'narration',text:st.text,whisper:st.whisper}); } } else { const st=stripTags(line); cur.pages.push({type:'narration',text:st.text,whisper:st.whisper}); } }
+    }
+    return scenes;
+  }
+
+  let typeTimer=null, isTyping=false, typingEl=null, typingFull='', typeDone=null;
+  function htmlFor(t){ let s=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); s=s.replace(/__([^_]+?)__/g,'<span class="em">$1</span>'); s=s.replace(/_/g,''); return s; }
+  let sfxOn=true;
+  function playTick(){
+    if(!actx || !sfxOn) return;
+    const t=actx.currentTime;
+    const o=actx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(90,t+0.04);
+    const og=actx.createGain(); og.gain.setValueAtTime(0.05,t); og.gain.exponentialRampToValueAtTime(0.0001,t+0.05);
+    o.connect(og); og.connect(master); o.start(t); o.stop(t+0.06);
+    const src=actx.createBufferSource(); src.buffer=noiseBuffer(0.03);
+    const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=2800; bp.Q.value=1.5;
+    const g=actx.createGain(); g.gain.setValueAtTime(0.04,t); g.gain.exponentialRampToValueAtTime(0.0001,t+0.04);
+    src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+0.05);
+    o.onended=()=>{ try{o.disconnect()}catch(e){} try{og.disconnect()}catch(e){} };
+    src.onended=()=>{ try{src.disconnect()}catch(e){} try{bp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} };
+  }
+  function typeHTML(el,raw,onDone,opts){
+    opts=opts||{};
+    const slow=!!opts.slow, tick=!!opts.tick;
+    clearInterval(typeTimer);
+    typeDone=onDone||null; typingFull=htmlFor(raw); typingEl=el; isTyping=true;
+    textEl.classList.add('typing');
+    let n=0;
+    const step=slow?68:16;
+    typeTimer=setInterval(()=>{
+      n++;
+      el.innerHTML=htmlFor(raw.slice(0,n));
+      if(tick) playTick();
+      if(n>=raw.length){ clearInterval(typeTimer); isTyping=false; textEl.classList.remove('typing'); const cb=typeDone; typeDone=null; showHint(); if(cb) cb(); }
+    },step);
+  }
+  function finishTyping(){
+    if(!isTyping) return;
+    clearInterval(typeTimer); isTyping=false;
+    typingEl.innerHTML=typingFull; textEl.classList.remove('typing');
+    const cb=typeDone; typeDone=null; showHint(); if(cb) cb();
+  }
+
+  function renderPage(p){
+    choicesEl.innerHTML=''; textEl.classList.remove('glitch');
+    if(p.type==='narration'){ textEl.innerHTML=''; typeHTML(textEl,p.text,null,{slow:true,tick:true}); history.push({s:null,t:p.text}); choiceShowing=false; }
+    else if(p.type==='dialogue'){
+      stopSpeech();
+      textEl.innerHTML='';
+      const sp=document.createElement('span'); sp.className='speaker'; sp.style.color=SPEAKERS[p.speaker]||'#cfcfcf'; sp.textContent=p.speaker;
+      const co=document.createElement('span'); co.className='colon'; co.textContent='：';
+      const body=document.createElement('span'); body.className='dlg-text';
+      textEl.appendChild(sp); textEl.appendChild(co); textEl.appendChild(body);
+      typeHTML(body,p.text,()=>{ playVoice(p.text,p.speaker,p.whisper); },{slow:false});
+      history.push({s:p.speaker,t:p.text});
+      choiceShowing=false;
+    }
+    else if(p.type==='choice'){
+      textEl.classList.remove('typing');
+      const b=document.createElement('button'); b.textContent=p.label;
+      b.addEventListener('click',ev=>{ ev.stopPropagation(); choicesEl.innerHTML=''; choiceShowing=false; if(p.target==='NEXT') advance(); else jumpToScene(p.target); });
+      choicesEl.appendChild(b); choiceShowing=true;
+    }
+    else if(p.type==='branch'){ showBranch(p); }
+    else if(p.type==='finalchoice'){ showFinalChoice(p); }
+    else if(p.type==='game'){ startGame(p.game); }
+  }
+
+  let scenes=[], sceneIdx=0, pageIdx=0, titleShown=false, choiceShowing=false, branchShowing=false, gameShowing=false, started=false;
+  let tilt=0, listenStory=null, ended=false;
+  let history=[];
+  function showHistory(){ const list=$('history-list'); list.innerHTML=history.map(h=>{ const t=htmlFor(h.t); if(h.s) return '<div class="h-line"><span class="h-speaker">'+h.s+'：</span>'+t+'</div>'; return '<div class="h-line">'+t+'</div>'; }).join(''); $('history-overlay').classList.add('on'); list.scrollTop=list.scrollHeight; }
+  function hideHistory(){ $('history-overlay').classList.remove('on'); }
+  function rewindOne(){
+    if(!started || isTyping || choiceShowing || branchShowing || gameShowing) return;
+    let si=sceneIdx, pi=pageIdx-1;
+    while(pi>=0 && !(scenes[si].pages[pi].type==='narration' || scenes[si].pages[pi].type==='dialogue')) pi--;
+    if(pi>=0) pi--;
+    while(si>=0){
+      while(pi>=0){
+        const p=scenes[si].pages[pi];
+        if(p.type==='narration' || p.type==='dialogue'){
+          sceneIdx=si; pageIdx=pi+1;
+          stopSpeech(); textEl.innerHTML=''; choicesEl.innerHTML=''; hideHint();
+          history.pop();
+          if(p.type==='narration'){
+            textEl.innerHTML=htmlFor(p.text);
+          } else {
+            const sp=document.createElement('span'); sp.className='speaker'; sp.style.color=SPEAKERS[p.speaker]||'#cfcfcf'; sp.textContent=p.speaker;
+            const co=document.createElement('span'); co.className='colon'; co.textContent='：';
+            const body=document.createElement('span'); body.className='dlg-text'; body.innerHTML=htmlFor(p.text);
+            textEl.appendChild(sp); textEl.appendChild(co); textEl.appendChild(body);
+          }
+          return;
+        }
+        pi--;
+      }
+      si--;
+      if(si>=0) pi=scenes[si].pages.length-1;
+    }
+  }
+  const CHAPTERS=['引火','炽烧','余烬'];
+  function showScene(){
+    const s=scenes[sceneIdx];
+    stopSpeech(); applyEffects(s.effects);
+    if(CHAPTERS.includes(s.title)){ titleEl.textContent=s.title; titleEl.classList.add('show'); titleShown=true; textEl.innerHTML=''; choicesEl.innerHTML=''; hideHint(); }
+    else { titleShown=false; titleEl.classList.remove('show'); }
+    pageIdx=0; textEl.innerHTML=''; choicesEl.innerHTML=''; hideHint();
+    autosave();
+  }
+  function advance(){
+    if(!started) return;
+    if(choiceShowing||branchShowing||gameShowing) return;
+    if(isTyping){ finishTyping(); return; }
+    if(titleShown){ titleShown=false; titleEl.classList.remove('show'); }
+    checkReplayUnlock();
+    if(replayEnd && sceneIdx===replayEnd.scene && pageIdx>=replayEnd.page){ replayEnd=null; autosave(); showHome(); return; }
+    const s=scenes[sceneIdx];
+    while(pageIdx<s.pages.length && (s.pages[pageIdx].type==='fx'||s.pages[pageIdx].type==='cg'||s.pages[pageIdx].type==='bg')){ const p=s.pages[pageIdx]; if(p.type==='fx') triggerFx(p.fx); else if(p.type==='bg') setBG(p.name); else if(p.mode==='cut') showCGCut(p.spec); else showCG(p.spec); pageIdx++; }
+    if(pageIdx>=s.pages.length){ if(ended) return; nextScene(); return; }
+    const p=s.pages[pageIdx++]; hideHint(); renderPage(p);
+  }
+  function fadeTo(fn){ if(skipping){ fn(); fadeEl.style.opacity='0'; return; } fadeEl.style.opacity='1'; setTimeout(()=>{ fn(); setTimeout(()=>{ fadeEl.style.opacity='0'; },60); },450); }
+  function nextScene(){ sceneIdx++; if(sceneIdx<scenes.length){ fadeTo(()=>showScene()); } else { titleEl.classList.remove('show'); textEl.innerHTML=''; choicesEl.innerHTML=''; textEl.innerHTML='<span style="color:#b6b0a4;letter-spacing:.3em;font-family:var(--sans)">— 未完待续 —</span>'; hideHint(); } }
+  function jumpToScene(target){ const t=(target||'').trim().replace(/^#/,'').trim(); const i=scenes.findIndex(s=>s.title.trim()===t); if(i>=0){ sceneIdx=i; fadeTo(()=>showScene()); } else advance(); }
+  function showHint(){ if(!choiceShowing&&!titleShown&&!branchShowing&&!gameShowing) hintEl.classList.add('on'); }
+  function hideHint(){ hintEl.classList.remove('on'); }
+
+  function showBranch(p){
+    branchShowing=true; hideHint(); textEl.innerHTML=''; choicesEl.innerHTML='';
+    brInt.classList.add('on'); brRat.classList.add('on');
+    brInt.onclick=()=>pickBranch(p.intuitive.target,'intuitive');
+    brRat.onclick=()=>pickBranch(p.rational.target,'rational');
+  }
+  function pickBranch(target,type){
+    tilt+=(type==='intuitive'?1:-1);
+    const r=(type==='intuitive'?brInt:brRat).getBoundingClientRect();
+    if(type==='intuitive') burstSpark(r.right,r.top); else burstSmoke(r.left+r.width/2,r.top+r.height/2,r.width);
+    brInt.classList.remove('on'); brRat.classList.remove('on');
+    branchShowing=true;
+    setTimeout(()=>{ branchShowing=false; if(target==='NEXT') advance(); else jumpToScene(target); },950);
+  }
+  function showFinalChoice(p){
+    branchShowing=true; hideHint(); textEl.innerHTML=''; choicesEl.innerHTML='';
+    brIce.classList.add('on'); brFire.classList.add('on');
+    brIce.onclick=()=>pickFinalChoice('ice');
+    brFire.onclick=()=>pickFinalChoice('fire');
+  }
+  function pickFinalChoice(type){
+    listenStory=(type==='fire')?'listen':'not-listen';
+    const r=(type==='fire'?brFire:brIce).getBoundingClientRect();
+    if(type==='fire') burstSpark(r.right,r.top); else burstSmoke(r.left+r.width/2,r.top+r.height/2,r.width);
+    brIce.classList.remove('on'); brFire.classList.remove('on');
+    branchShowing=true;
+    // 暂定：倾向值写死为绿高，红蓝直接决定结局（等结局3、4写完再恢复 tilt 分支）
+    setTimeout(()=>{ branchShowing=false; if(type==='fire') advance(); else jumpToScene('无名之辈'); },950);
+  }
+
+  function startGame(name){
+    gameShowing=true; hideHint(); gameInner.innerHTML='';
+    if(name==='cleanup') buildCleanupGame(gameInner,doneGame);
+    else if(name==='match') buildMatchGame(gameInner,doneGame);
+    else if(name==='blackjack') buildBlackjackGame(gameInner,doneGame);
+    else { gameShowing=false; advance(); return; }
+    gameEl.classList.add('on');
+  }
+  function doneGame(){ gameEl.style.background=''; gameInner.style.cssText=''; gameEl.classList.remove('on'); gameShowing=false; gameInner.innerHTML=''; advance(); }
+  function buildCleanupGame(box,done){
+    gameEl.style.background='url(media/game-cleanup-bg.webp) center/cover no-repeat';
+    box.style.position='fixed'; box.style.inset='0'; box.style.width='100%'; box.style.height='100%'; box.style.maxWidth='none'; box.style.justifyContent='flex-start'; box.style.padding='5vh 5vw 7vh';
+    const TARGETS=[{k:'coin',img:'item-coin.webp',n:'硬币'},{k:'gum',img:'item-gum.webp',n:'口香糖'},{k:'cross',img:'item-cross.webp',n:'银十字链'},{k:'cufflink',img:'item-cufflink.webp',n:'袖扣'},{k:'suit',img:'item-suit.webp',n:'西装',big:true}];
+    const found=new Set();
+    box.innerHTML='';
+    const title=document.createElement('div'); title.className='g-title'; title.textContent='收拾现场 · 找出佩德罗的遗物';
+    const check=document.createElement('div'); check.className='g-check';
+    TARGETS.forEach(t=>{ const it=document.createElement('span'); it.className='g-check-item'; it.dataset.k=t.k; it.innerHTML='<img src="media/'+t.img+'" alt="">'+t.n; check.appendChild(it); });
+    const area=document.createElement('div'); area.className='g-area';
+    area.style.position='absolute'; area.style.inset='0'; area.style.background='none'; area.style.border='none'; area.style.boxShadow='none';
+    const items=TARGETS.map(t=>({target:true,...t}));
+    for(let i=items.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=items[i]; items[i]=items[j]; items[j]=tmp; }
+    items.forEach(it=>{
+      const el=document.createElement('button'); el.className='g-obj'+(it.big?' big':''); el.innerHTML='<img src="media/'+it.img+'" alt="">';
+      el.style.left=(6+Math.random()*80)+'%'; el.style.top=(12+Math.random()*72)+'%'; el.style.transform='rotate('+(Math.random()*50-25)+'deg)';
+      el.addEventListener('click',()=>{
+        if(found.has(it.k)) return; found.add(it.k); el.classList.add('found'); const ci=check.querySelector('[data-k="'+it.k+'"]'); if(ci) ci.classList.add('done'); if(found.size===TARGETS.length) setTimeout(done,800);
+      });
+      area.appendChild(el);
+    });
+    box.appendChild(title); box.appendChild(check); box.appendChild(area);
+    const skip=document.createElement('button'); skip.className='g-skip'; skip.textContent='跳过 ⏭'; skip.onclick=done; box.appendChild(skip);
+  }
+  function buildMatchGame(box,done){
+    box.innerHTML='';
+    const tip=document.createElement('div'); tip.className='g-title'; tip.textContent='按住火柴 · 拖到火柴盒侧面来回划，点火';
+    const st=document.createElement('div'); st.className='g-match-stage';
+    const match=document.createElement('img'); match.src='media/game-match.webp'; match.className='g-match-img';
+    const strip=document.createElement('img'); strip.src='media/game-strip.webp'; strip.className='g-strip-img';
+    st.appendChild(match); st.appendChild(strip);
+    box.appendChild(tip); box.appendChild(st);
+    const skip=document.createElement('button'); skip.className='g-skip'; skip.textContent='跳过 ⏭'; skip.onclick=done; box.appendChild(skip);
+    let dragging=false,dist=0,lit=false,lastX=0;
+    function ignite(){ if(lit) return; lit=true; match.style.filter='drop-shadow(0 0 14px rgba(255,180,60,.95))'; playMatch(); doFlash('rgba(255,180,80,.7)'); const fl=document.createElement('div'); fl.className='g-flame'; fl.style.left=(parseFloat(match.style.left)+match.offsetWidth-12)+'px'; fl.style.top=(parseFloat(match.style.top)-24)+'px'; st.appendChild(fl); setTimeout(done,1100); }
+    st.addEventListener('pointerdown',e=>{ dragging=true; lastX=e.clientX; dist=0; try{st.setPointerCapture(e.pointerId);}catch(err){} e.preventDefault(); });
+    st.addEventListener('pointermove',e=>{
+      if(!dragging||lit) return;
+      const dx=e.clientX-lastX; lastX=e.clientX; dist+=Math.abs(dx);
+      const r=st.getBoundingClientRect(); const mw=match.offsetWidth, mh=match.offsetHeight;
+      match.style.left=Math.min(Math.max(e.clientX-r.left-mw/2,0),r.width-mw)+'px';
+      match.style.top=Math.min(Math.max(e.clientY-r.top-mh/2,0),r.height-mh)+'px';
+      const hr=match.getBoundingClientRect(); const sr=strip.getBoundingClientRect();
+      const hit=!(hr.right<sr.left||hr.left>sr.right||hr.bottom<sr.top||hr.top>sr.bottom);
+      if(hit&&dist>150) ignite();
+    });
+    st.addEventListener('pointerup',()=>{ dragging=false; });
+    st.addEventListener('pointercancel',()=>{ dragging=false; });
+  }
+
+  function buildBlackjackGame(box, done){
+    gameEl.style.background='url(media/game-card-bg.webp) center/cover no-repeat';
+    box.style.position='fixed'; box.style.inset='0'; box.style.width='100%'; box.style.height='100%'; box.style.maxWidth='none'; box.style.justifyContent='center'; box.style.padding='5vh 6vw';
+    box.innerHTML='';
+    const wrap=document.createElement('div'); wrap.className='bj';
+    wrap.innerHTML='<div class="g-title">二十一点</div>'
+      +'<div class="bj-rules">接近 21 点且不超过者胜 · A 算 1 或 11 · J/Q/K 算 10 · 庄家到 17 点停牌</div>'
+      +'<div class="bj-table">'
+      +'<div class="bj-hand"><div class="bj-label">庄家</div><div class="bj-cards" id="bj-dcards"></div><div class="bj-score" id="bj-dscore"></div></div>'
+      +'<div class="bj-hand"><div class="bj-label">你</div><div class="bj-cards" id="bj-pcards"></div><div class="bj-score" id="bj-pscore"></div></div>'
+      +'</div>'
+      +'<div class="bj-actions"><button id="bj-hit">要牌</button><button id="bj-stand">停牌</button></div>';
+    box.appendChild(wrap);
+    const skip=document.createElement('button'); skip.className='g-skip'; skip.textContent='跳过 ⏭'; skip.onclick=done; box.appendChild(skip);
+    const dcards=$('bj-dcards'), pcards=$('bj-pcards'), dscore=$('bj-dscore'), pscore=$('bj-pscore');
+    const hitBtn=$('bj-hit'), standBtn=$('bj-stand');
+    const suits=['♠','♥','♦','♣'];
+    let deck=[], phand=[], dhand=[], ended=false;
+    function mkDeck(){ deck=[]; for(const s of suits) for(let r=1;r<=13;r++) deck.push({r,s}); for(let i=deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=deck[i]; deck[i]=deck[j]; deck[j]=t; } }
+    function val(h){ let a=0,t=0; for(const c of h){ if(c.r===1) a++; t+=Math.min(10,c.r); } while(a>0&&t+10<=21){ t+=10; a--; } return t; }
+    function cardHTML(c,face){ if(!face) return '<div class="bj-card back"></div>'; const red=(c.s==='♥'||c.s==='♦'); const r=(c.r===1?'A':c.r===11?'J':c.r===12?'Q':c.r===13?'K':c.r); return '<div class="bj-card '+(red?'red':'')+'"><span class="rk">'+r+'</span><span class="rs">'+c.s+'</span></div>'; }
+    function render(){ pcards.innerHTML=phand.map(c=>cardHTML(c,true)).join(''); pscore.textContent=val(phand); dcards.innerHTML=dhand.map((c,i)=>cardHTML(c,i===0)).join(''); dscore.textContent=ended?val(dhand):'?'; }
+    function endGame(msg){ if(ended) return; ended=true; hitBtn.disabled=true; standBtn.disabled=true; render(); setTimeout(()=>{ const r=document.createElement('div'); r.className='bj-result'; r.textContent=msg; const a=document.createElement('button'); a.className='bj-again'; a.textContent='继续'; a.onclick=done; wrap.appendChild(r); wrap.appendChild(a); },650); }
+    function settle(){ while(val(dhand)<17) dhand.push(deck.pop()); const p=val(phand), d=val(dhand); let m=''; if(p>21) m='爆牌 · 你输了'; else if(d>21||p>d) m='你赢了！'; else if(p===d) m='平局'; else m='你输了'; endGame(m); }
+    mkDeck(); phand=[deck.pop(),deck.pop()]; dhand=[deck.pop(),deck.pop()];
+    hitBtn.onclick=()=>{ if(ended) return; phand.push(deck.pop()); render(); if(val(phand)>21) settle(); };
+    standBtn.onclick=()=>{ if(ended) return; settle(); };
+    if(val(phand)===21){ endGame('Blackjack！你赢了！'); return; }
+    render();
+  }
+
+  let bursts=[];
+  function burstSmoke(x,y,spread){ for(let i=0;i<44;i++){ bursts.push({type:'smoke',x:x+(Math.random()-0.5)*spread,y:y+(Math.random()-0.5)*spread*0.6,vx:0.25+Math.random()*1.1,vy:-(0.15+Math.random()*0.9),r:7+Math.random()*16,a:0.28+Math.random()*0.3,life:1,maxLife:1.1+Math.random()*0.6}); } }
+  function bolt(x0,y0,x1,y1,rough){ const pts=[[x0,y0]]; function seg(p1,p2,d){ const mx=(p1[0]+p2[0])/2+(Math.random()-0.5)*rough; const my=(p1[1]+p2[1])/2+(Math.random()-0.5)*rough; if(d<=0){ pts.push([mx,my],[p2[0],p2[1]]); return; } seg(p1,[mx,my],d-1); seg([mx,my],p2,d-1); } seg([x0,y0],[x1,y1],4); return pts; }
+  function burstSpark(x,y){ const branches=[]; for(let i=0;i<6;i++){ const ang=Math.PI*0.5+Math.random()*Math.PI*0.5; const len=130+Math.random()*230; branches.push(bolt(x,y,x+Math.cos(ang)*len,y+Math.sin(ang)*len,45)); } bursts.push({type:'spark',branches,life:1,maxLife:1.05}); }
+  function povArthur(){ burstSpark(W*0.97,0); setTimeout(()=>burstSpark(W*0.9,H*0.15),120); setTimeout(()=>burstSpark(W*0.82,H*0.3),240); }
+  function povFrancis(){ burstSmoke(0,H,W*0.5); setTimeout(()=>burstSmoke(W*0.15,H*0.8,W*0.4),150); setTimeout(()=>burstSmoke(W*0.3,H*0.6,W*0.4),300); }
+
+  let currentImg=null;
+  function getUnlockedCGs(){ try{ return JSON.parse(localStorage.getItem('strike_cgs')||'[]'); }catch(e){ return []; } }
+  function unlockCG(key){ const list=getUnlockedCGs(); if(list.indexOf(key)<0){ list.push(key); localStorage.setItem('strike_cgs', JSON.stringify(list)); } }
+  function setBG(name){ const src=(window.MEDIA&&window.MEDIA['bg-'+name])||('media/bg-'+name+'.webp'); currentImg='bg-'+name+'.webp'; const same=(bgImg.getAttribute('src')===src); clearCG(); bgImg.classList.remove('show'); bgImg.style.transition='none'; bgImg.style.opacity='0'; void bgImg.offsetWidth; bgImg.style.transition=''; bgImg.style.opacity=''; if(same){ bgImg.classList.add('show'); return; } bgImg.onload=()=>{ bgImg.classList.add('show'); }; bgImg.onerror=()=>{}; bgImg.src=src; }
+  function clearCG(){ cgbackImg.classList.remove('show'); }
+  function showCG(spec){ if(!spec.startsWith('file:')) return; const key=spec.slice(5); const src=(window.MEDIA&&window.MEDIA[key])||('media/'+key); currentImg=key; unlockCG(key); const same=(cgbackImg.getAttribute('src')===src); cgbackImg.classList.remove('show'); cgbackImg.style.transition='none'; cgbackImg.style.opacity='0'; void cgbackImg.offsetWidth; cgbackImg.style.transition=''; cgbackImg.style.opacity=''; if(same){ cgbackImg.classList.add('show'); return; } cgbackImg.onload=()=>{ cgbackImg.classList.add('show'); }; cgbackImg.onerror=()=>{}; cgbackImg.src=src; }
+  function showCGCut(spec){ if(!spec.startsWith('file:')) return; const key=spec.slice(5); const src=(window.MEDIA&&window.MEDIA[key])||('media/'+key); currentImg=key; unlockCG(key); cgbackImg.style.transition='none'; cgbackImg.classList.add('show'); cgbackImg.src=src; void cgbackImg.offsetWidth; cgbackImg.style.transition=''; }
+  function preloadMedia(){
+    if(!scenes.length) return;
+    scenes.forEach(s=>{
+      s.effects.forEach(e=>{ if(e.startsWith('bg:')){ const im=new Image(); im.src=(window.MEDIA&&window.MEDIA['bg-'+e.slice(3)])||('media/bg-'+e.slice(3)+'.webp'); } });
+      s.pages.forEach(p=>{ if(p.type==='cg'&&p.spec.startsWith('file:')){ const im=new Image(); im.src=(window.MEDIA&&window.MEDIA[p.spec.slice(5)])||('media/'+p.spec.slice(5)); } });
+    });
+  }
+
+  const ambient={rain:false,fire:true,smoke:false};
+  function applyEffects(list){
+    clearCG();
+    ambient.rain=list.includes('rain'); ambient.fire=list.includes('fire'); ambient.smoke=list.includes('smoke');
+    const cls=[]; if(list.includes('cold')) cls.push('cold'); if(list.includes('warm')) cls.push('warm'); if(list.includes('gold')) cls.push('gold'); if(list.includes('dark')) cls.push('dark');
+    tintEl.className=cls.length?cls.join(' '):''; tintEl.classList.toggle('on',cls.length>0);
+    vignetteEl.classList.toggle('on',list.includes('blood'));
+    const dread=list.includes('dread'); vignetteEl.classList.toggle('dread',dread); textEl.classList.toggle('dread',dread);
+    const b=list.find(e=>e.startsWith('bg:')); if(b) setBG(b.slice(3));
+    const tone=list.find(e=>e.startsWith('tone:')); if(tone) currentTone=tone.slice(5)||'neutral';
+    stopAudio();
+    if(list.includes('rain')) startRain(); if(list.includes('fire')) startFire(); if(list.includes('blood')) startHeart(); if(list.includes('electro')) startElectro(); if(list.includes('clock')) startClock(); if(list.includes('wind')) startWind();
+    const m=list.find(e=>e.startsWith('bgm-')); if(m){ if(m==='bgm-off') setBGM('off'); else if(m.startsWith('bgm-file:')) setBGMFile(m.slice(9)); else setBGM(m.slice(4)); }
+  }
+
+  function triggerFx(fx){
+    switch(fx){
+      case 'shake': doShake(); break; case 'glitch': doGlitch(); break; case 'match': doFlash('rgba(255,180,80,.8)'); playMatch(); break;
+      case 'flash': doFlash('rgba(180,20,20,.8)'); break; case 'beat': thump(); break; case 'punch': doPunch(); break;
+      case 'pour': playPour(); break; case 'siren': playSiren(); break; case 'glass': playGlass(); break; case 'footsteps': playFootsteps(); break; case 'ring': playRing(); break; case 'thud': playThud(); break; case 'gunshot': playGunshot(); break;
+      case 'clock': startClock(); break; case 'explosion': playExplosion(); break;
+      case 'white': doWhite(); break; case 'the-end': showEndTitle(); break; case 'back-menu': showBackMenu(); break; case 'end': ended=true; break;
+      case 'bgm-noir': setBGM('noir'); break; case 'bgm-tense': setBGM('tense'); break; case 'bgm-sorrow': setBGM('sorrow'); break; case 'bgm-off': setBGM('off'); break;
+      case 'pov-arthur': povArthur(); break; case 'pov-francis': povFrancis(); break;
+      case 'black': doBlack(); break; case 'save-prompt': savePrompt(); break;
+      default: if(fx.startsWith('bgm-file:')) setBGMFile(fx.slice(9)); else if(fx.startsWith('title:')) showEndTitle(fx.slice(6)); break;
+    }
+  }
+  function doShake(){ stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); setTimeout(()=>stage.classList.remove('shake'),520); }
+  function doPunch(){ stage.classList.remove('punch'); void stage.offsetWidth; stage.classList.add('punch'); setTimeout(()=>stage.classList.remove('punch'),420); }
+  function doGlitch(){ textEl.classList.add('glitch'); setTimeout(()=>textEl.classList.remove('glitch'),700); }
+  function doFlash(color){ flashEl.style.background='radial-gradient(circle, '+color+', transparent 62%)'; flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); setTimeout(()=>flashEl.classList.remove('go'),720); }
+  function doBlack(){ if(skipping) return; fadeEl.style.transition='none'; fadeEl.style.opacity='1'; void fadeEl.offsetWidth; fadeEl.style.transition=''; setTimeout(()=>{ fadeEl.style.opacity='0'; },3000); }
+  function doWhite(){ if(skipping) return; flashEl.style.background='radial-gradient(circle, rgba(255,255,255,1), rgba(255,255,255,.9) 70%)'; flashEl.classList.remove('go'); void flashEl.offsetWidth; flashEl.classList.add('go'); setTimeout(()=>{ flashEl.classList.remove('go'); },2200); }
+  function showEndTitle(t){ titleEl.textContent=t||'The End'; titleEl.classList.add('show'); textEl.innerHTML=''; choicesEl.innerHTML=''; hideHint(); }
+  function showBackMenu(){ ended=true; const b=document.createElement('button'); b.textContent='回到主菜单'; b.style.cssText='position:fixed;bottom:9vh;left:50%;transform:translateX(-50%);z-index:25;font-family:var(--sans);font-size:14px;letter-spacing:.24em;color:#e9e2d2;background:transparent;border:1px solid rgba(201,168,106,.5);padding:11px 26px;cursor:pointer;border-radius:2px'; b.onmouseenter=()=>{b.style.background='rgba(201,168,106,.16)';}; b.onmouseleave=()=>{b.style.background='transparent';}; b.onclick=()=>{ b.remove(); showHome(); }; document.body.appendChild(b); }
+  function playExplosion(){ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(120,t); o.frequency.exponentialRampToValueAtTime(28,t+.8); const og=actx.createGain(); og.gain.setValueAtTime(.7,t); og.gain.exponentialRampToValueAtTime(.0001,t+1.3); o.connect(og); og.connect(master); o.start(t); o.stop(t+1.4); o.onended=()=>{ try{o.disconnect()}catch(e){} try{og.disconnect()}catch(e){} }; const src=actx.createBufferSource(); src.buffer=noiseBuffer(.85); const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=620; const g=actx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.85); src.connect(lp); lp.connect(g); g.connect(master); src.start(t); src.stop(t+.9); src.onended=()=>{ try{src.disconnect()}catch(e){} try{lp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function savePrompt(){
+    panelEl.classList.remove('hidden');
+    panelEl.innerHTML='<div class="p-title">第一章 · 引火 完</div><div class="p-btns"><button id="sp-save">存档并回到主菜单</button></div>';
+    $('sp-save').onclick=()=>{ autosave(); hidePanel(); showHome(); };
+  }
+
+  let W=0,H=0,rainP=[],fireP=[],smokeP=[];
+  function resize(){ W=innerWidth; H=innerHeight; cv.width=W; cv.height=H; bcv.width=W; bcv.height=H; }
+  addEventListener('resize',resize); resize();
+  function newRain(){ return {x:Math.random()*(W+80)-40,y:Math.random()*-H,vy:13+Math.random()*9,vx:-1.4-Math.random()*0.6,len:10+Math.random()*14,a:.12+Math.random()*.28,w:1}; }
+  function newFire(){ return {x:Math.random()*W,y:H+10+Math.random()*40,vy:.4+Math.random()*1.3,vx:-.35+Math.random()*.7,r:1.4+Math.random()*2.2,life:220+Math.random()*220,maxLife:440,a:.3+Math.random()*.5,c:Math.random()<.5?'#ff7a2a':'#ffb347'}; }
+  function newSmoke(){ return {x:W*.4+Math.random()*W*.2,y:H+10,vy:.3+Math.random()*.5,vx:-.2+Math.random()*.4,r:22+Math.random()*30,life:320+Math.random()*200,maxLife:520,a:.05+Math.random()*.09}; }
+  function loop(){
+    requestAnimationFrame(loop);
+    ctx.clearRect(0,0,W,H);
+    if(ambient.rain){ while(rainP.length<180) rainP.push(newRain()); rainP=rainP.filter(p=>p.y<H+40); for(const p of rainP){ p.x+=p.vx; p.y+=p.vy; ctx.strokeStyle='rgba(150,180,220,'+p.a+')'; ctx.lineWidth=p.w; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+p.vx*2.4,p.y+p.len); ctx.stroke(); } } else rainP=[];
+    if(ambient.fire){ while(fireP.length<130) fireP.push(newFire()); fireP=fireP.filter(p=>p.life>0&&p.y>-30); for(const p of fireP){ p.life--; p.y-=p.vy; p.x+=p.vx; p.a*=.985; const r=p.r*(p.life/p.maxLife); ctx.globalAlpha=Math.max(0,p.a); ctx.fillStyle=p.c; ctx.shadowBlur=12; ctx.shadowColor='#ff7a2a'; ctx.beginPath(); ctx.arc(p.x,p.y,r,0,7); ctx.fill(); } ctx.globalAlpha=1; ctx.shadowBlur=0; } else fireP=[];
+    if(ambient.smoke){ while(smokeP.length<40) smokeP.push(newSmoke()); smokeP=smokeP.filter(p=>p.life>0); for(const p of smokeP){ p.life--; p.y-=p.vy; p.x+=p.vx; p.r*=1.006; ctx.globalAlpha=p.a*(p.life/p.maxLife); ctx.fillStyle='#8a8a8a'; ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7); ctx.fill(); } ctx.globalAlpha=1; } else smokeP=[];
+    bctx.clearRect(0,0,W,H);
+    for(let i=bursts.length-1;i>=0;i--){ const b=bursts[i]; b.life-=0.016; if(b.life<=0){ bursts.splice(i,1); continue; } const t=1-b.life/b.maxLife; const alpha=Math.max(0,b.life/b.maxLife); if(b.type==='smoke'){ b.x+=b.vx; b.y+=b.vy; b.r*=1.025; bctx.globalAlpha=b.a*alpha; bctx.fillStyle='#8a5fd0'; bctx.beginPath(); bctx.arc(b.x,b.y,b.r,0,7); bctx.fill(); } else { bctx.globalAlpha=alpha; bctx.lineWidth=1.5; bctx.strokeStyle='#5ff08a'; bctx.shadowBlur=14; bctx.shadowColor='#46e06a'; for(const br of b.branches){ const n=Math.max(2,Math.floor(br.length*t)); bctx.beginPath(); bctx.moveTo(br[0][0],br[0][1]); for(let k=1;k<n;k++) bctx.lineTo(br[k][0],br[k][1]); bctx.stroke(); } } }
+    bctx.globalAlpha=1; bctx.shadowBlur=0;
+  }
+
+  let actx=null, master=null, muted=false, nodes=[], intervals=[];
+  function ensureAudio(){ if(!actx){ actx=new (window.AudioContext||window.webkitAudioContext)(); master=actx.createGain(); master.gain.value=.7; master.connect(actx.destination); } if(actx.state==='suspended') actx.resume(); }
+  let audioUnlocked=false;
+  function unlockAudio(){ if(audioUnlocked) return; audioUnlocked=true; ensureAudio(); try{ const a=new Audio(); a.muted=true; const p=a.play(); if(p&&p.then) p.then(()=>{a.pause(); a.removeAttribute('src');}).catch(()=>{}); }catch(e){} if(!started) setBGMFile('Strike (Main Title).m4a'); }
+  document.addEventListener('pointerdown', unlockAudio);
+  document.addEventListener('keydown', unlockAudio);
+  document.addEventListener('touchstart', unlockAudio);
+  function noiseBuffer(dur){ const len=Math.max(1,Math.floor(actx.sampleRate*dur)); const buf=actx.createBuffer(1,len,actx.sampleRate); const d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; return buf; }
+  function stopAudio(){ intervals.forEach(clearInterval); intervals=[]; nodes.forEach(n=>{ try{n.stop&&n.stop();}catch(e){} try{n.disconnect&&n.disconnect();}catch(e){} }); nodes=[]; }
+  function startRain(){ if(!actx) return; const src=actx.createBufferSource(); src.buffer=noiseBuffer(2); src.loop=true; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=750; const g=actx.createGain(); g.gain.value=.06; src.connect(lp); lp.connect(g); g.connect(master); src.start(); nodes.push(src,lp,g); }
+  function startFire(){ if(!actx) return; const src=actx.createBufferSource(); src.buffer=noiseBuffer(3); src.loop=true; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=340; const g=actx.createGain(); g.gain.value=.07; src.connect(lp); lp.connect(g); g.connect(master); src.start(); nodes.push(src,lp,g); const iv=setInterval(()=>{ if(!actx) return; const c=actx.createBufferSource(); c.buffer=noiseBuffer(.05); const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2200; const cg=actx.createGain(); cg.gain.value=.02+Math.random()*.04; c.connect(hp); hp.connect(cg); cg.connect(master); c.start(); c.onended=()=>{ try{c.disconnect()}catch(e){} try{hp.disconnect()}catch(e){} try{cg.disconnect()}catch(e){} }; },180+Math.random()*420); intervals.push(iv); }
+  function thump(){ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.value=55; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.24,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.2); o.connect(g); g.connect(master); o.start(t); o.stop(t+.22); o.onended=()=>{ try{o.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function startHeart(){ if(!actx) return; const iv=setInterval(()=>{ thump(); setTimeout(thump,280); },1400); intervals.push(iv); }
+  function playMatch(){ if(!actx) return; const t=actx.currentTime; const src=actx.createBufferSource(); src.buffer=noiseBuffer(.25); const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=3000; bp.Q.value=.8; const g=actx.createGain(); g.gain.setValueAtTime(.35,t); g.gain.exponentialRampToValueAtTime(.0001,t+.25); src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.onended=()=>{ try{src.disconnect()}catch(e){} try{bp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function startElectro(){ if(!actx) return; const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.value=50; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=170; const g=actx.createGain(); g.gain.value=.05; const buzz=actx.createOscillator(); buzz.type='square'; buzz.frequency.value=120; const bg=actx.createGain(); bg.gain.value=.015; o.connect(lp); buzz.connect(bg); lp.connect(g); bg.connect(g); g.connect(master); o.start(); buzz.start(); nodes.push(o,buzz,lp,g,bg); }
+  function startClock(){ if(!actx) return; let high=true; const iv=setInterval(()=>{ if(!actx) return; const t=actx.currentTime,f=high?2000:1200; const o=actx.createOscillator(); o.type='sine'; o.frequency.value=f; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+.08); o.connect(g); g.connect(master); o.start(t); o.stop(t+.1); o.onended=()=>{ try{o.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; high=!high; },900); intervals.push(iv); }
+  function startWind(){ if(!actx) return; const src=actx.createBufferSource(); src.buffer=noiseBuffer(3); src.loop=true; const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=420; bp.Q.value=1.2; const lfo=actx.createOscillator(); lfo.frequency.value=.13; const lg=actx.createGain(); lg.gain.value=180; lfo.connect(lg); lg.connect(bp.frequency); const g=actx.createGain(); g.gain.value=.05; src.connect(bp); bp.connect(g); g.connect(master); src.start(); lfo.start(); nodes.push(src,bp,g,lfo,lg); }
+  function playPour(){ if(!actx) return; const t=actx.currentTime; const src=actx.createBufferSource(); src.buffer=noiseBuffer(2.5); src.loop=true; const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=.6; bp.frequency.setValueAtTime(900,t); bp.frequency.exponentialRampToValueAtTime(350,t+2.2); const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.14,t+.15); g.gain.exponentialRampToValueAtTime(.0001,t+2.4); src.connect(bp); bp.connect(g); g.connect(master); src.start(t); src.stop(t+2.5); src.onended=()=>{ try{src.disconnect()}catch(e){} try{bp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function playSiren(){ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(650,t); o.frequency.linearRampToValueAtTime(1200,t+.6); o.frequency.linearRampToValueAtTime(650,t+1.2); const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=1400; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.05,t+.2); g.gain.linearRampToValueAtTime(.0001,t+2.4); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t+2.5); o.onended=()=>{ try{o.disconnect()}catch(e){} try{lp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function playGlass(){ if(!actx) return; const t=actx.currentTime; const src=actx.createBufferSource(); src.buffer=noiseBuffer(.3); const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=2500; const g=actx.createGain(); g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.0001,t+.3); src.connect(hp); hp.connect(g); g.connect(master); src.start(t); src.onended=()=>{ try{src.disconnect()}catch(e){} try{hp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; [5200,4300,6100].forEach((f,i)=>setTimeout(()=>{ if(!actx) return; const tt=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.value=f; const og=actx.createGain(); og.gain.setValueAtTime(.0001,tt); og.gain.exponentialRampToValueAtTime(.12,tt+.005); og.gain.exponentialRampToValueAtTime(.0001,tt+.6); o.connect(og); og.connect(master); o.start(tt); o.stop(tt+.7); o.onended=()=>{ try{o.disconnect()}catch(e){} try{og.disconnect()}catch(e){} }; },i*40)); }
+  function playFootsteps(){ if(!actx) return; for(let i=0;i<3;i++) setTimeout(()=>{ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.value=70; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.2,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.12); o.connect(g); g.connect(master); o.start(t); o.stop(t+.15); o.onended=()=>{ try{o.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; },i*300); }
+  function playRing(){ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.value=6200; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.03,t+.1); g.gain.linearRampToValueAtTime(.0001,t+2.2); o.connect(g); g.connect(master); o.start(t); o.stop(t+2.3); o.onended=()=>{ try{o.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function playThud(){ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(38,t+.15); const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.4,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.5); o.connect(g); g.connect(master); o.start(t); o.stop(t+.55); o.onended=()=>{ try{o.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+  function playGunshot(){ if(!actx) return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(40,t+.15); const og=actx.createGain(); og.gain.setValueAtTime(.6,t); og.gain.exponentialRampToValueAtTime(.0001,t+.3); o.connect(og); og.connect(master); o.start(t); o.stop(t+.32); o.onended=()=>{ try{o.disconnect()}catch(e){} try{og.disconnect()}catch(e){} }; const src=actx.createBufferSource(); src.buffer=noiseBuffer(.12); const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=1800; const g=actx.createGain(); g.gain.setValueAtTime(.5,t); g.gain.exponentialRampToValueAtTime(.0001,t+.12); src.connect(hp); hp.connect(g); g.connect(master); src.start(t); src.stop(t+.13); src.onended=()=>{ try{src.disconnect()}catch(e){} try{hp.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; }
+
+  const BGM_MOODS = {
+    noir:{root:45,chord:[0,3,7,12],scale:[0,3,5,7,10,12],bar:4800,tone:'sine',pad:'sawtooth',cut:700,pluckP:.38,gain:.16},
+    tense:{root:45,chord:[0,1,6,7],scale:[0,1,3,6,7,8],bar:2600,tone:'sawtooth',pad:'sawtooth',cut:500,pluckP:.5,gain:.14},
+    sorrow:{root:45,chord:[0,3,7,10],scale:[0,3,5,7,10,12],bar:5600,tone:'sine',pad:'triangle',cut:900,pluckP:.28,gain:.15},
+    heat:{root:45,chord:[0,3,7,12],scale:[0,3,5,7,10,12],bar:1400,tone:'sawtooth',pad:'sawtooth',cut:900,pluckP:.85,gain:.2,bass:true,beat:true}
+  };
+  let bgmState=null, bgmNodes=[], bgmInts=[], bgmAudio=null;
+  function midi(m){ return 440*Math.pow(2,(m-69)/12); }
+  function padNote(m,dur,type,out){ if(!actx) return; const f=midi(m),t=actx.currentTime; const o1=actx.createOscillator(); o1.type=type; o1.frequency.value=f; const o2=actx.createOscillator(); o2.type=type; o2.frequency.value=f*1.006; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.13,t+dur*.35); g.gain.linearRampToValueAtTime(.0001,t+dur); o1.connect(g); o2.connect(g); g.connect(out); o1.start(t); o2.start(t); o1.stop(t+dur+.05); o2.stop(t+dur+.05); const cl=()=>{ try{o1.disconnect()}catch(e){} try{o2.disconnect()}catch(e){} try{g.disconnect()}catch(e){} }; o1.onended=cl; }
+  function pluck(m,out){ if(!actx) return; const f=midi(m),t=actx.currentTime; const o=actx.createOscillator(); o.type='triangle'; o.frequency.value=f; const g=actx.createGain(); g.gain.setValueAtTime(.0001,t); g.gain.linearRampToValueAtTime(.16,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+1.8); const dl=actx.createDelay(); dl.delayTime.value=.45; const fb=actx.createGain(); fb.gain.value=.35; o.connect(g); g.connect(out); g.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(out); o.start(t); o.stop(t+2); o.onended=()=>{ try{o.disconnect()}catch(e){} try{g.disconnect()}catch(e){} try{dl.disconnect()}catch(e){} try{fb.disconnect()}catch(e){} }; }
+  function stopBGM(){ bgmInts.forEach(clearInterval); bgmInts=[]; bgmNodes.forEach(n=>{ try{n.stop&&n.stop()}catch(e){} try{n.disconnect&&n.disconnect()}catch(e){} }); bgmNodes=[]; bgmState=null; }
+  function startRock(){
+    if(!actx) return;
+    const g=actx.createGain(); g.gain.value=0.2; g.connect(master);
+    const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=2800; lp.connect(g);
+    bgmNodes.push(g,lp);
+    const roots=[45,41,48,43]; // A F C G
+    const stepMs=60000/118/4; // 16th @118bpm
+    let step=0;
+    function kick(){ if(!actx)return; const t=actx.currentTime; const o=actx.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(110,t); o.frequency.exponentialRampToValueAtTime(45,t+0.12); const og=actx.createGain(); og.gain.setValueAtTime(.5,t); og.gain.exponentialRampToValueAtTime(.0001,t+0.14); o.connect(og); og.connect(master); o.start(t); o.stop(t+0.16); o.onended=()=>{try{o.disconnect()}catch(e){} try{og.disconnect()}catch(e){}}; }
+    function snare(){ if(!actx)return; const t=actx.currentTime; const s=actx.createBufferSource(); s.buffer=noiseBuffer(0.12); const bp=actx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=1800; bp.Q.value=.8; const sg=actx.createGain(); sg.gain.setValueAtTime(.3,t); sg.gain.exponentialRampToValueAtTime(.0001,t+0.1); s.connect(bp); bp.connect(sg); sg.connect(master); s.start(t); s.stop(t+0.12); s.onended=()=>{try{s.disconnect()}catch(e){} try{bp.disconnect()}catch(e){} try{sg.disconnect()}catch(e){}}; }
+    function hat(){ if(!actx)return; const t=actx.currentTime; const s=actx.createBufferSource(); s.buffer=noiseBuffer(0.03); const hp=actx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=7000; const hg=actx.createGain(); hg.gain.setValueAtTime(.12,t); hg.gain.exponentialRampToValueAtTime(.0001,t+0.03); s.connect(hp); hp.connect(hg); hg.connect(master); s.start(t); s.stop(t+0.04); s.onended=()=>{try{s.disconnect()}catch(e){} try{hp.disconnect()}catch(e){} try{hg.disconnect()}catch(e){}}; }
+    function chord(r){ const t=actx.currentTime; const o1=actx.createOscillator(); o1.type='sawtooth'; o1.frequency.value=midi(r); const o2=actx.createOscillator(); o2.type='sawtooth'; o2.frequency.value=midi(r+7); const o3=actx.createOscillator(); o3.type='sawtooth'; o3.frequency.value=midi(r+12); const cg=actx.createGain(); cg.gain.setValueAtTime(.0001,t); cg.gain.linearRampToValueAtTime(.14,t+.008); cg.gain.exponentialRampToValueAtTime(.0001,t+.2); o1.connect(cg); o2.connect(cg); o3.connect(cg); cg.connect(lp); o1.start(t); o2.start(t); o3.start(t); o1.stop(t+.22); o2.stop(t+.22); o3.stop(t+.22); o1.onended=()=>{try{o1.disconnect()}catch(e){} try{o2.disconnect()}catch(e){} try{o3.disconnect()}catch(e){} try{cg.disconnect()}catch(e){}}; }
+    function bass(r){ const t=actx.currentTime; const o=actx.createOscillator(); o.type='sawtooth'; o.frequency.value=midi(r-12); const bg=actx.createGain(); bg.gain.setValueAtTime(.0001,t); bg.gain.linearRampToValueAtTime(.16,t+.01); bg.gain.exponentialRampToValueAtTime(.0001,t+.16); o.connect(bg); bg.connect(lp); o.start(t); o.stop(t+.18); o.onended=()=>{try{o.disconnect()}catch(e){} try{bg.disconnect()}catch(e){}}; }
+    const iv=setInterval(()=>{
+      if(!actx) return;
+      const s=step%16; const r=roots[Math.floor(step/16)%4];
+      if(s%4===0) kick();
+      if(s===4||s===12) snare();
+      if(s%2===0) hat();
+      if(s%4===0) chord(r);
+      if(s%2===0) bass(r);
+      step++;
+    }, stepMs);
+    bgmInts.push(iv);
+  }
+
+  function setBGM(mood){ fadeOutBGM(); if(mood==='off'||mood===null){ stopBGM(); return; } if(bgmState&&bgmState.mood===mood) return; stopBGM(); if(!actx) return; if(mood==='rock'){ bgmState={mood}; startRock(); return; } const conf=BGM_MOODS[mood]; if(!conf) return; bgmState={mood}; const g=actx.createGain(); g.gain.value=0; const lp=actx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=conf.cut; lp.connect(g); g.connect(master); bgmNodes.push(g,lp); const root=midi(conf.root-12); const d1=actx.createOscillator(); d1.type=conf.tone; d1.frequency.value=root; const d2=actx.createOscillator(); d2.type=conf.tone; d2.frequency.value=root*1.004; const dg=actx.createGain(); dg.gain.value=.5; d1.connect(dg); d2.connect(dg); dg.connect(lp); d1.start(); d2.start(); bgmNodes.push(d1,d2,dg); let bar=0; const tick=()=>{ const idx=(Math.floor(Math.random()*3)*2)%conf.scale.length; const cr=conf.root+conf.scale[idx]; conf.chord.forEach(off=>padNote(cr+off,conf.bar/1000*2,conf.pad,lp)); if(conf.beat) thump(); if(conf.bass) pluck(conf.root-12,lp); if(Math.random()<conf.pluckP) pluck(conf.root+conf.scale[Math.floor(Math.random()*conf.scale.length)]+12,lp); bar++; }; tick(); let fv=0; const fiv=setInterval(()=>{ fv+=conf.gain/18; if(fv>=conf.gain){ fv=conf.gain; clearInterval(fiv); } g.gain.value=fv; }, 90); bgmInts.push(fiv); bgmInts.push(setInterval(tick,conf.bar)); }
+  let bgmFadeTimer=null;
+  function fadeOutBGM(cb){
+    if(!bgmAudio){ if(cb) cb(); return; }
+    const a=bgmAudio; bgmAudio=null;
+    let v=a.volume||0.5;
+    const iv=setInterval(()=>{
+      v-=0.1;
+      if(v<=0){ clearInterval(iv); try{a.pause()}catch(e){} a.volume=0.5; if(cb) cb(); }
+      else { a.volume=v; }
+    }, 50);
+  }
+  function setBGMFile(src){ if(bgmAudio && bgmAudio.src && bgmAudio.src.indexOf(encodeURI(src))>=0 && !bgmAudio.paused) return; stopBGM(); if(bgmFadeTimer){ clearInterval(bgmFadeTimer); bgmFadeTimer=null; } fadeOutBGM(()=>{ if(!bgmAudio){ bgmAudio=new Audio(); bgmAudio.loop=true; } bgmAudio.volume=0; bgmAudio.src='media/'+encodeURI(src); bgmAudio.play().catch(()=>{}); let v=0; bgmFadeTimer=setInterval(()=>{ v+=0.025; if(v>=0.5){ v=0.5; clearInterval(bgmFadeTimer); bgmFadeTimer=null; } if(bgmAudio) bgmAudio.volume=v; }, 90); }); }
+
+  /* ================= OST 播放器 ================= */
+  const OST_TRACKS = [
+    {id:'main-title',   title:'Strike (Main Title)',    file:'Strike (Main Title).m4a',    mood:'noir',   desc:'主标题 · 宿命暗黑'},
+    {id:'never-forget', title:'Never Forget',           file:'Never Forget.m4a',           mood:'sorrow', desc:'佩德罗 · 唱诗班回忆'},
+    {id:'executioner',  title:"The Executioner's Gait", file:"The Executioner's Gait.m4a", mood:'tense',  desc:'凶杀 · 波吉亚'},
+    {id:'swaggering',   title:'Swaggering Shuffle',     file:'Swaggering Shuffle.m4a',     mood:'rock',   desc:'酒馆 · 亚瑟'},
+    {id:'vast-longing', title:'Vast Longing',           file:'Vast Longing.m4a',           mood:'sorrow', desc:'童年 · 清冷渴望'},
+    {id:'francis',      title:'Francis',                file:'Francis.m4a',                mood:'noir',   desc:'相遇 · 点烟'},
+    {id:'evan',         title:'Evan',                   file:'Evan.m4a',                   mood:'noir',   desc:'伊万 · 猎场'},
+    {id:'midnight',     title:'Midnight Tango',         file:'Midnight Tango.m4a',         mood:'noir',   desc:'亚瑟登场 · 餐厅'},
+    {id:'fuego',        title:'Fuego y Ritmo',          file:'Fuego y Ritmo.m4a',          mood:'rock',   desc:'赌场 · 算牌'},
+    {id:'asleep',       title:'Almost asleep',          file:'Almost asleep.m4a',          mood:'sorrow', desc:'公寓夜 · 可可'},
+    {id:'long-goodbye', title:'The Long Goodbye',       file:'The Long Goodbye.m4a',       mood:'sorrow', desc:'浴室 · 告别'},
+    {id:'after-hours',  title:'After-hours Lounge',     file:'After-hours Lounge.m4a',     mood:'noir',   desc:'浴室 · 对峙'},
+    {id:'sarabande',    title:'The Sarabande of Shadows',file:'The Sarabande of Shadows.m4a',mood:'tense', desc:'疗养院 · 霍金德'},
+    {id:'creep',        title:'Creep',                  file:'creep.m4a',                  mood:'rock',   desc:'亚瑟 · 那首歌'},
+    {id:'end',          title:'End',                    file:'End.m4a',                    mood:'sorrow', desc:'结局 · 终章'},
+  ];
+  let ostAudio=null, ostCurrent=null;
+  function stopOST(){
+    if(ostAudio){ try{ostAudio.pause()}catch(e){} try{ostAudio.onerror=null}catch(e){} ostAudio=null; }
+    stopBGM();
+  }
+  function playOST(t){
+    stopOST();
+    ostCurrent=t.id;
+    ensureAudio();
+    const a=new Audio('media/'+encodeURI(t.file));
+    a.loop=true; a.volume=.5;
+    ostAudio=a;
+    a.onerror=()=>{ ostAudio=null; setBGM(t.mood); };
+    a.play().catch(()=>{ ostAudio=null; setBGM(t.mood); });
+  }
+  function refreshOSTState(){
+    ostList.querySelectorAll('.ost-item').forEach((el,i)=>{
+      const t=OST_TRACKS[i];
+      const playing=(t.id===ostCurrent);
+      el.classList.toggle('playing', playing);
+      el.querySelector('.ot-state').textContent = playing ? '■ 播放中' : '▶';
+    });
+  }
+  function showOST(){
+    hidePanel();
+    stopOST(); ostCurrent=null;
+    ostList.innerHTML='';
+    OST_TRACKS.forEach(t=>{
+      const it=document.createElement('div');
+      it.className='ost-item';
+      it.innerHTML='<div class="ot-title">'+t.title+'</div><div class="ot-state">▶</div>';
+      it.addEventListener('click',()=>{
+        if(ostCurrent===t.id){ stopOST(); ostCurrent=null; }
+        else playOST(t);
+        refreshOSTState();
+      });
+      ostList.appendChild(it);
+    });
+    ostEl.classList.remove('hidden');
+  }
+  function hideOST(){ stopOST(); ostCurrent=null; ostEl.classList.add('hidden'); }
+
+  /* ================= 画廊 ================= */
+  // 双人 CG 集合（其余默认归单人）
+  const CG_COUPLE = ['cg-match.webp','cg-beer-tailgate.webp','cg-diner-faceoff-1.webp','cg-diner-faceoff-2.webp','cg-cocoa.webp','cg-shower-face.webp','cg-shower-kiss.webp','cg-marianne-hug.webp','cg-coffee-hug.webp'];
+  function cgCategory(f){ return CG_COUPLE.indexOf(f)>=0 ? 'couple' : 'single'; }
+
+  // 重点剧情回想（第二章再填充）
+  // 格式：{id, title, start:['场景标题', 页索引], end:['场景标题', 页索引]}
+  const REPLAY_SCENES = [];
+  function findSceneIdx(title){ return scenes.findIndex(s=>s.title.trim()===title); }
+  function getUnlockedReplays(){ try{ return JSON.parse(localStorage.getItem('strike_replays')||'[]'); }catch(e){ return []; } }
+  function unlockReplay(id){ const l=getUnlockedReplays(); if(l.indexOf(id)<0){ l.push(id); localStorage.setItem('strike_replays', JSON.stringify(l)); } }
+  function checkReplayUnlock(){
+    REPLAY_SCENES.forEach(r=>{
+      const si=findSceneIdx(r.start[0]);
+      if(si>=0 && si===sceneIdx && pageIdx===r.start[1]) unlockReplay(r.id);
+    });
+  }
+  let replayEnd=null;
+
+  function collectCGs(){
+    const set=new Set();
+    if(scenes && scenes.length){ scenes.forEach(s=>s.pages.forEach(p=>{ if(p.type==='cg') set.add(p.spec.replace('file:','')); })); }
+    return [...set];
+  }
+  function showCGViewer(file){
+    const ov=document.createElement('div'); ov.className='gal-viewer';
+    ov.innerHTML='<img src="media/'+file+'" alt="">';
+    ov.addEventListener('click',()=>ov.remove());
+    document.body.appendChild(ov);
+  }
+  function renderCGGrid(){
+    const c=$('gal-content'); if(!c) return;
+    const unlocked=getUnlockedCGs();
+    const cgs=collectCGs();
+    if(!cgs.length){ c.innerHTML='<div class="gal-empty">暂无 CG</div>'; return; }
+    c.innerHTML='<div class="gal-grid">'+cgs.map(f=>{
+      return unlocked.indexOf(f)>=0
+        ? '<div class="gal-item"><img src="media/'+f+'" alt=""></div>'
+        : '<div class="gal-item gal-item-locked"><span class="gal-lock">🔒</span></div>';
+    }).join('')+'</div>';
+    c.querySelectorAll('.gal-item').forEach((el,i)=>{ if(unlocked.indexOf(cgs[i])>=0){ el.onclick=()=>showCGViewer(cgs[i]); } });
+  }
+  function playReplay(id){
+    const r=REPLAY_SCENES.find(x=>x.id===id); if(!r) return;
+    const si=findSceneIdx(r.start[0]); if(si<0) return;
+    const ei=findSceneIdx(r.end[0]);
+    hidePanel();
+    replayEnd = ei>=0 ? {scene:ei, page:r.end[1]} : null;
+    beginGame(si, r.start[1]);
+  }
+  function renderGalTab(tab){
+    const c=$('gal-content'); if(!c) return;
+    if(tab==='cg'){
+      renderCGGrid();
+    } else if(tab==='ost'){
+      c.innerHTML='<div class="gal-ost">'+OST_TRACKS.map(t=>'<div class="gal-ost-item" data-file="'+t.file+'"><span>'+t.title+'</span><span class="gal-ost-state">▶</span></div>').join('')+'</div>';
+      c.querySelectorAll('.gal-ost-item').forEach(el=>{
+        el.onclick=()=>{
+          const file=el.dataset.file;
+          if(ostCurrent===file){ stopOST(); ostCurrent=null; el.querySelector('.gal-ost-state').textContent='▶'; return; }
+          stopOST(); ostCurrent=file;
+          if(bgmAudio){ try{bgmAudio.pause()}catch(e){} }
+          const a=new Audio('media/'+encodeURI(file)); a.loop=true; a.volume=.5; ostAudio=a;
+          a.play().catch(()=>{ ostAudio=null; });
+          el.querySelector('.gal-ost-state').textContent='■';
+        };
+      });
+    }
+  }
+  function showGallery(){
+    hidePanel();
+    stopOST(); ostCurrent=null;
+    panelEl.classList.remove('hidden');
+    panelEl.innerHTML='<div class="p-title">画廊</div>'
+      +'<div class="gal-tabs"><button class="gal-tab active" data-tab="cg">CG</button><button class="gal-tab" data-tab="ost">音乐</button></div>'
+      +'<div class="gal-content" id="gal-content"></div>'
+      +'<div class="p-btns"><button id="gal-back">返回</button></div>';
+    panelEl.querySelectorAll('.gal-tabs > .gal-tab').forEach(b=>{
+      b.onclick=()=>{ panelEl.querySelectorAll('.gal-tabs > .gal-tab').forEach(x=>x.classList.remove('active')); b.classList.add('active'); renderGalTab(b.dataset.tab); };
+    });
+    $('gal-back').onclick=()=>{ stopOST(); ostCurrent=null; hidePanel(); setBGMFile('Strike (Main Title).m4a'); };
+    renderGalTab('cg');
+  }
+  function showSettings(){
+    hidePanel();
+    panelEl.classList.remove('hidden');
+    panelEl.innerHTML='<div class="p-title">设置</div><div class="p-btns"><button id="set-voice">对话语音：'+(ttsOn?'开':'关')+'</button><button id="set-sfx">音效：'+(sfxOn?'开':'关')+'</button><button id="set-back">返回</button></div>';
+    $('set-voice').onclick=()=>{ ttsOn=!ttsOn; if(!ttsOn) stopSpeech(); showSettings(); };
+    $('set-sfx').onclick=()=>{ sfxOn=!sfxOn; showSettings(); };
+    $('set-back').onclick=hidePanel;
+  }
+  function showChapters(){
+    hidePanel();
+    panelEl.classList.remove('hidden');
+    panelEl.innerHTML='<div class="p-title">选择章节</div><div class="p-btns"><button id="ch-1">引火</button><button id="ch-2">炽烧</button><button id="ch-3">余烬</button><button id="ch-back">返回</button></div>';
+    $('ch-1').onclick=()=>{ hidePanel(); beginGame(0); };
+    $('ch-2').onclick=()=>{ const tmp=parse(document.getElementById('story').textContent); const si=tmp.findIndex(s=>s.title.trim()==='炽烧'); hidePanel(); beginGame(si>=0?si:0); };
+    $('ch-3').onclick=()=>{ const tmp=parse(document.getElementById('story').textContent); const si=tmp.findIndex(s=>s.title.trim()==='余烬'); hidePanel(); beginGame(si>=0?si:0); };
+    $('ch-back').onclick=hidePanel;
+  }
+
+  /* ================= 存档 / 主菜单 ================= */
+  function saveData(){ return {s:sceneIdx, p:pageIdx, t:scenes[sceneIdx]?scenes[sceneIdx].title:'', cg:currentImg, time:Date.now()}; }
+  function readSave(key){ try{ const d=localStorage.getItem(key); return d?JSON.parse(d):null; }catch(e){ return null; } }
+  function writeSave(key,d){ try{ localStorage.setItem(key,JSON.stringify(d)); }catch(e){} }
+  function autosave(){ if(started) writeSave('strike_autosave', saveData()); }
+  function hasSave(){ return !!readSave('strike_autosave'); }
+  function fmtTime(ts){ const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+  function hidePanel(){ panelEl.classList.add('hidden'); panelEl.innerHTML=''; }
+  function showHome(){
+    started=false; replayEnd=null; stopSpeech(); stopAudio(); stopBGM(); stopOST(); if(bgmAudio){ try{bgmAudio.pause()}catch(e){} bgmAudio=null; }
+    branchShowing=false; gameShowing=false; choiceShowing=false;
+    pauseEl.classList.add('hidden'); menuBtn.classList.add('hidden'); muteEl.classList.add('hidden'); voiceEl.classList.add('hidden'); restartEl.classList.add('hidden'); backBtn.classList.add('hidden'); rewindBtn.classList.add('hidden'); hideHistory(); ended=false;
+    cgbackImg.classList.remove('show'); bgImg.classList.remove('show');
+    hidePanel(); ostEl.classList.add('hidden'); homeEl.style.display='flex';
+    setBGMFile('Strike (Main Title).m4a');
+    $('btn-continue').style.display = hasSave()?'block':'none';
+  }
+  function beginGame(idx, page){
+    homeEl.style.display='none'; hidePanel();
+    ensureAudio(); preloadVoices();
+    started=true;
+    scenes=parse(document.getElementById('story').textContent);
+    preloadMedia(); preloadBGM();
+    sceneIdx=(typeof idx==='number'&&idx>=0&&idx<scenes.length)?idx:0;
+    menuBtn.classList.remove('hidden'); muteEl.classList.remove('hidden'); voiceEl.classList.remove('hidden'); restartEl.classList.remove('hidden'); backBtn.classList.remove('hidden'); rewindBtn.classList.remove('hidden'); history=[]; ended=false;
+    showScene();
+    if(typeof page==='number' && page>0 && page<scenes[sceneIdx].pages.length){
+      pageIdx=page;
+      titleShown=false; titleEl.classList.remove('show');
+      autosave();
+    }
+  }
+  function startNew(){ if(hasSave()){ panelEl.classList.remove('hidden'); panelEl.innerHTML='<div class="p-title">检测到存档</div><div class="p-btns"><button id="c-cont">从上次继续</button><button id="c-new">从头开始</button></div>'; $('c-cont').onclick=()=>{ const d=readSave('strike_autosave'); beginGame(d?d.s:0, d?d.p:0); }; $('c-new').onclick=()=>beginGame(0); } else { beginGame(0); } }
+  function continueGame(){ const d=readSave('strike_autosave'); if(d){ beginGame(d.s, d.p); } else { startNew(); } }
+  function showSlots(){
+    panelEl.classList.remove('hidden');
+    let h='<div class="p-title">读档</div><div class="slot-list">';
+    const auto=readSave('strike_autosave');
+    h+=slotRow('自动存档', auto, 'strike_autosave');
+    for(let i=1;i<=3;i++){ h+=slotRow('存档槽 '+i, readSave('strike_slot'+i), 'strike_slot'+i); }
+    h+='</div><div class="p-btns" style="margin-top:10px"><button id="slot-back">返回</button></div>';
+    panelEl.innerHTML=h;
+    panelEl.querySelectorAll('.slot-load').forEach(b=>{ b.onclick=()=>{ const d=readSave(b.dataset.key); if(d) beginGame(d.s, d.p); }; });
+    $('slot-back').onclick=hidePanel;
+  }
+  function slotRow(name,d,key){ const txt=d?d.t+' · '+fmtTime(d.time):'（空）'; const thumb=d&&d.cg?'<img class="slot-thumb" src="media/'+d.cg+'" alt="">':'<div class="slot-thumb slot-thumb-empty"></div>'; return '<div class="slot"><div class="slot-info">'+thumb+'<span>'+name+' · '+txt+'</span></div><button class="slot-load" data-key="'+key+'">读取</button></div>'; }
+  function showPlaceholder(title){ panelEl.classList.remove('hidden'); panelEl.innerHTML='<div class="p-title">'+title+'</div><div class="p-btns"><button id="p-back">返回</button></div>'; $('p-back').onclick=hidePanel; }
+  function openPause(){ if(!started) return; pauseEl.classList.remove('hidden'); }
+  function closePause(){ pauseEl.classList.add('hidden'); }
+
+  stage.addEventListener('click',()=>advance());
+  let skipTimer=null, skipping=false;
+  function startSkip(){
+    if(skipTimer) return;
+    skipping=true; stopSpeech();
+    skipTimer=setInterval(()=>{
+      if(!started || choiceShowing || branchShowing || gameShowing){ stopSkip(); return; }
+      stopSpeech();
+      if(isTyping) finishTyping(); else advance();
+    }, 80);
+  }
+  function stopSkip(){ skipping=false; if(skipTimer){ clearInterval(skipTimer); skipTimer=null; } }
+  document.addEventListener('keydown',e=>{ if(e.key==='Control' && !e.repeat) startSkip(); });
+  document.addEventListener('keyup',e=>{ if(e.key==='Control') stopSkip(); });
+  menuBtn.addEventListener('click',ev=>{ ev.stopPropagation(); openPause(); });
+  $('pause-resume').addEventListener('click',()=>closePause());
+  $('pause-s1').addEventListener('click',()=>{ writeSave('strike_slot1', saveData()); closePause(); });
+  $('pause-s2').addEventListener('click',()=>{ writeSave('strike_slot2', saveData()); closePause(); });
+  $('pause-s3').addEventListener('click',()=>{ writeSave('strike_slot3', saveData()); closePause(); });
+  $('pause-home').addEventListener('click',()=>{ autosave(); showHome(); });
+  $('btn-continue').addEventListener('click',continueGame);
+  $('btn-new').addEventListener('click',startNew);
+  $('btn-load').addEventListener('click',showSlots);
+  $('btn-gallery').addEventListener('click',showGallery);
+  $('btn-chapters').addEventListener('click',showChapters);
+  $('btn-settings').addEventListener('click',showSettings);
+  muteEl.addEventListener('click',ev=>{ ev.stopPropagation(); muted=!muted; if(master) master.gain.value=muted?0:.7; muteEl.textContent=muted?'🔇':'🔊'; });
+  voiceEl.addEventListener('click',ev=>{ ev.stopPropagation(); ttsOn=!ttsOn; if(!ttsOn) stopSpeech(); voiceEl.textContent=ttsOn?'🗣':'🚫'; });
+  restartEl.addEventListener('click',ev=>{ ev.stopPropagation(); location.reload(); });
+  backBtn.addEventListener('click',ev=>{ ev.stopPropagation(); showHistory(); });
+  rewindBtn.addEventListener('click',ev=>{ ev.stopPropagation(); rewindOne(); });
+  $('history-close').addEventListener('click',ev=>{ ev.stopPropagation(); hideHistory(); });
+  $('history-overlay').addEventListener('click',ev=>{ if(ev.target.id==='history-overlay') hideHistory(); });
+
+  setBGMFile('Strike (Main Title).m4a');
+  document.addEventListener('click', (ev)=>{ if(!started && !panelEl.contains(ev.target)) setBGMFile('Strike (Main Title).m4a'); });
+  loop();
+})();
+</script>
+</body>
+</html>
